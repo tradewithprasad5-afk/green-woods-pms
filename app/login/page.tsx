@@ -49,11 +49,11 @@ export default function LoginPage() {
         ? String((err as { code: unknown }).code)
         : "";
       if (code === "auth/too-many-requests") {
-        setError("Too many attempts. Please wait a while before trying again.");
+        setError("Too many attempts. Please wait a while before trying again. (auth/too-many-requests)");
       } else if (code === "auth/invalid-email") {
-        setError("Please enter a valid email address.");
+        setError("Please enter a valid email address. (auth/invalid-email)");
       } else {
-        setError("Could not send the reset email. Check Firebase Authentication settings and try again.");
+        setError(`Password reset failed: ${code || "unknown Firebase error"}. Check the Firebase project configuration and authorized domains.`);
       }
     } finally {
       setResetLoading(false);

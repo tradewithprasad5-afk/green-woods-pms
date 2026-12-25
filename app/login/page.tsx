@@ -33,7 +33,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-100">
       <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
         <h1 className="text-3xl font-bold text-center mb-2">
-          Rain Villa PMS
+          Green Woods PMS
         </h1>
 
         <p className="text-gray-500 text-center mb-8">

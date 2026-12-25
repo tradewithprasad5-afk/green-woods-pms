@@ -6,7 +6,7 @@ import {
   ExternalLink,
   MessageCircle,
 } from "lucide-react";
-const portalUrl = "https://rain-villas-pms-2t1k.vercel.app/agent";
+const portalUrl = "https://green-woods-pms.vercel.app/agent";
 
 
 

@@ -38,9 +38,9 @@ export default function StatsCards({ totalBookings, totalRevenue, advanceReceive
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">Today&apos;s Occupancy</p>
             <div className="mt-3 space-y-2.5 sm:mt-5 sm:space-y-4">
-              {villaOccupancy.map((villa) => <div key={villa.name} className="flex min-w-0 flex-col items-start gap-1.5 border-b border-slate-100 pb-2 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                <span className="min-w-0 whitespace-normal break-words text-xs font-medium leading-snug text-slate-700 sm:text-sm">{villa.name}</span>
-                <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold sm:px-3 sm:py-1 sm:text-xs ${villa.occupied ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>{villa.occupied ? "🟢 Occupied" : "⚪ Available"}</span>
+              {villaOccupancy.map((villa) => <div key={villa.name} className="flex w-full min-w-0 flex-col items-start gap-1.5 border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <span className="block w-full whitespace-normal break-normal text-xs font-medium leading-snug text-slate-700 sm:text-sm">{villa.name}</span>
+                <span className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold sm:px-3 sm:py-1 sm:text-xs ${villa.occupied ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>{villa.occupied ? "🟢 Occupied" : "⚪ Available"}</span>
               </div>)}
             </div>
           </div>

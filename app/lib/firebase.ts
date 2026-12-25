@@ -4,7 +4,7 @@ import { getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCSKJAPS2iCi50BZdTuVZYRhc9B0VtgRfg",
+  apiKey: "AIzaSyCSKJAPS2iCi50BZdTuVZYRhc9BOVtgRfg",
   authDomain: "green-woods-pms.firebaseapp.com",
   projectId: "green-woods-pms",
   storageBucket: "green-woods-pms.firebasestorage.app",

@@ -77,36 +77,9 @@ const filteredData = data.filter((booking) => {
       return true;
   }
 });
-let monthlyBookings = 0;
-
-filteredData.forEach((booking) => {
-  if (booking.status === "Cancelled") return;
-  if (!booking.checkIn || !booking.checkOut) return;
-
-  let current = new Date(booking.checkIn);
-  const checkOut = new Date(booking.checkOut);
-
-  while (current < checkOut) {
-  if (filter === "month") {
-    if (
-      current.getMonth() === currentMonth &&
-      current.getFullYear() === currentYear
-    ) {
-      monthlyBookings++;
-    }
-  } else if (filter === "year") {
-    if (current.getFullYear() === currentYear) {
-      monthlyBookings++;
-    }
-  } else {
-    monthlyBookings++;
-  }
-
-  current.setDate(current.getDate() + 1);
-}
-});
-
-setTotalBookings(monthlyBookings);
+setTotalBookings(
+      new Set(filteredData.map((booking) => booking.bookingGroupId || booking.id)).size
+    );
 
     setTotalRevenue(
   filteredData.reduce((sum, booking) => sum + (booking.totalAmount || 0), 0)

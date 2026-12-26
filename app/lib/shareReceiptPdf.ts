@@ -5,18 +5,16 @@ export async function shareReceiptPdf(
   fileName: string
 ) {
   await Share.share({
-    title: "Rain Villa Receipt",
+    title: "Green Woods Booking Receipt",
     text: `Dear Guest,
 
-Thank you for choosing Rain Villa.
+Thank you for choosing Green Woods 🌿
 
 Please find your booking receipt attached.
 
 Regards,
-Rain Villa
-📞 9527249988
-🌐 www.rainvilla.in`,
+Green Woods Team`,
     url: fileUri,
-    dialogTitle: "Share Receipt",
+    dialogTitle: "Share Green Woods Receipt",
   });
 }

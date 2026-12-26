@@ -261,7 +261,7 @@ export default function BookingsPage() {
   ========================================== */
 
   const [villa, setVilla] =
-    useState("Rain Paradise");
+    useState("Green Wood Villa");
 
   const [
     rainParadiseAmount,
@@ -388,7 +388,7 @@ export default function BookingsPage() {
 
     setAddress("");
 
-    setVilla("Rain Paradise");
+    setVilla("Green Wood Villa");
 
     setRainParadiseAmount("");
 
@@ -1342,7 +1342,7 @@ export default function BookingsPage() {
         }
 
         const secondBookingNumber =
-          `RV-${String(
+          `GW-${String(
             secondBookingSerial
           ).padStart(4, "0")}`;
 
@@ -2212,8 +2212,10 @@ export default function BookingsPage() {
     const villaLines = villas
   .flatMap((villa) =>
     villa === "Both Villas"
-      ? ["Rain Paradise Villa", "Rain Heaven Villa"]
-      : [`${villa} Villa`]
+      ? ["Green Wood Villa", "Mountain Villa"]
+      : villa === "All Villas"
+        ? [...GREEN_WOODS_VILLAS]
+        : [villa === "Rain Paradise" ? "Green Wood Villa" : villa === "Rain Heaven" ? "Mountain Villa" : villa]
   )
   .filter(
     (villa, index, array) =>

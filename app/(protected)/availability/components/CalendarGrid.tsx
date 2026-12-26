@@ -31,7 +31,7 @@ export default function CalendarGrid({ month, year, bookings, villas, onSelectDa
 
   function getBooking(villa: string, day: number) {
     const current = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    return bookings.find((booking) => (booking.villa === villa || booking.villa === "All Villas" || booking.villa === "Both Villas") && booking.status !== "Cancelled" && current >= booking.checkIn && current < booking.checkOut);
+    return bookings.find((booking) => (booking.villa === villa || booking.villa === "All Villas" || booking.villa === "Both Villas" || (booking.villa === "Rain Paradise" && villa === "Green Wood Villa") || (booking.villa === "Rain Heaven" && villa === "Mountain Villa")) && booking.status !== "Cancelled" && current >= booking.checkIn && current < booking.checkOut);
   }
 
   return (

@@ -118,9 +118,7 @@ ${receiptUrl}
 Booking No: ${booking.bookingNumber}
 
 Regards,
-Green Woods
-📞 [Green Woods contact number]
-🌐 green-woods-pms-rvms.vercel.app`;
+Green Woods Team`;
 
   const mobile = (phone || booking.phone || "").replace(/\D/g, "");
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, onSnapshot } from "firebase/firestore";
 
 import { db } from "@/app/lib/firebase";
 
@@ -28,6 +28,7 @@ export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<"month" | "year" | "all">("month");
   const [totalBookings, setTotalBookings] = useState(0);
+  const [totalGuests, setTotalGuests] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [advanceReceived, setAdvanceReceived] = useState(0);
   const [pendingBalance, setPendingBalance] = useState(0);
@@ -44,13 +45,7 @@ export default function DashboardPage() {
     new Array(12).fill(0)
   );
 
-  async function loadDashboard() {
-    const snapshot = await getDocs(collection(db, "bookings"));
-
-    const data = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...(doc.data() as Omit<Booking, "id">),
-    }));
+  function loadDashboardFromData(data: Booking[]) {
 
     setBookings(data);
 
@@ -77,9 +72,20 @@ const filteredData = data.filter((booking) => {
       return true;
   }
 });
-setTotalBookings(
-      new Set(filteredData.map((booking) => booking.bookingGroupId || booking.id)).size
-    );
+const uniqueReservations = new Map<string, Booking>();
+    filteredData.forEach((booking) => {
+      const key = booking.bookingGroupId || booking.id;
+      if (!uniqueReservations.has(key)) uniqueReservations.set(key, booking);
+    });
+    setTotalBookings(uniqueReservations.size);
+    setTotalGuests([...uniqueReservations.values()].reduce((sum, booking) => {
+      const adults = Number((booking as Booking & { adults?: number }).adults);
+      const children = Number((booking as Booking & { children?: number }).children);
+      const savedGuestTotal = Number(booking.guests) || 0;
+      return sum + (Number.isFinite(adults) || Number.isFinite(children)
+        ? (Number.isFinite(adults) ? adults : 0) + (Number.isFinite(children) ? children : 0)
+        : savedGuestTotal);
+    }, 0));
 
     setTotalRevenue(
   filteredData.reduce((sum, booking) => sum + (booking.totalAmount || 0), 0)
@@ -170,8 +176,18 @@ booking.balanceAmount > 0
   }
 
   useEffect(() => {
-  loadDashboard();
-}, [filter]);
+    let active = true;
+    const unsubscribe = onSnapshot(collection(db, "bookings"), (snapshot) => {
+      if (!active) return;
+      const data = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as Omit<Booking, "id">),
+      }));
+      // Reuse the dashboard calculations with the latest live Firestore values.
+      void loadDashboardFromData(data);
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [filter]);
 
   return (
   <div className="mx-auto max-w-7xl space-y-5 sm:space-y-8 px-3 py-3 sm:px-6 sm:py-4">
@@ -186,6 +202,7 @@ booking.balanceAmount > 0
 
           <StatsCards
             totalBookings={totalBookings}
+            totalGuests={totalGuests}
             totalRevenue={totalRevenue}
             advanceReceived={advanceReceived}
             pendingBalance={pendingBalance}

@@ -633,6 +633,20 @@ export default function BookingsPage() {
     }
   }, []);
 
+  function handleVillaChange(nextVilla: string) {
+    setVilla(nextVilla);
+    setAdvancePaid("");
+    setBalanceAmount(0);
+    if (nextVilla !== "Both Villas" && nextVilla !== "All Villas") {
+      setRainParadiseAmount("");
+      setRainHeavenAmount("");
+      setInfinityVillaAmount("");
+      setTotalAmount("");
+    } else if (nextVilla === "Both Villas") {
+      setInfinityVillaAmount("");
+    }
+  }
+
   /* ==========================================
      Save Booking
   ========================================== */
@@ -655,6 +669,16 @@ export default function BookingsPage() {
       alert(
         "Phone Number is required."
       );
+      return;
+    }
+
+    if (normalizePhone(phone).length !== 10) {
+      alert("Enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    if (!Number.isInteger(guests) || guests < 1) {
+      alert("Total guests must be at least 1.");
       return;
     }
 
@@ -2417,7 +2441,7 @@ The Green Woods Team`;
           setAddress
         }
 
-        setVilla={setVilla}
+        setVilla={handleVillaChange}
 
         setRainParadiseAmount={
           setRainParadiseAmount

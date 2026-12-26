@@ -4,6 +4,15 @@ import { getAdminDb } from "@/app/lib/firebaseAdmin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type BookingRecord = {
+  id: string;
+  status?: string;
+  villa?: string;
+  checkIn?: string;
+  checkOut?: string;
+  bookingNumber?: string;
+};
+
 const VILLAS = [
   { name: "Green Wood Villa", floor: "Ground Floor" },
   { name: "Mountain Villa", floor: "First Floor" },
@@ -33,7 +42,7 @@ export async function GET(request: NextRequest) {
     }
 
     const snapshot = await getAdminDb().collection("bookings").get();
-    const bookings = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const bookings: BookingRecord[] = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as BookingRecord);
     const results = VILLAS.map((villa) => {
       const conflict = bookings.find((booking) => {
         if (booking.status === "Cancelled" || !booking.checkIn || !booking.checkOut) return false;

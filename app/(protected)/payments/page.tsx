@@ -92,33 +92,10 @@ const totalOutstanding = filteredStatsBookings.reduce(
   0
 );
 
-let totalBookings = 0;
+const totalBookings = new Set(
+  filteredStatsBookings.map((booking) => booking.bookingGroupId || booking.id)
+).size;
 
-filteredStatsBookings.forEach((booking) => {
-  
-  if (!booking.checkIn || !booking.checkOut) return;
-
-  let current = new Date(booking.checkIn);
-  const checkOut = new Date(booking.checkOut);
-
-  while (current < checkOut) {
-    if (filter === "month") {
-  if (
-    current.getMonth() === currentMonth &&
-    current.getFullYear() === currentYear
-  ) {
-    totalBookings++;
-  }
-} else if (filter === "year") {
-  if (current.getFullYear() === currentYear) {
-    totalBookings++;
-  }
-} else {
-  totalBookings++;
-}
-    current.setDate(current.getDate() + 1);
-  }
-});
 async function loadPayments() {
   const snapshot = await getDocs(collection(db, "payments"));
 

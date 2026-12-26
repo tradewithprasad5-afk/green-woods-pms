@@ -534,7 +534,8 @@ export default function BookingsPage() {
   ========================================== */
 
   function searchCustomerByPhone(
-    phoneNumber: string
+    phoneNumber: string,
+    guestName: string = customerName
   ) {
     if (
       phoneNumber.trim() === ""
@@ -563,7 +564,7 @@ export default function BookingsPage() {
       findCustomerByPhone(
         phoneNumber,
         undefined,
-        customerName
+        guestName
       );
 
     if (customer) {
@@ -587,7 +588,7 @@ export default function BookingsPage() {
 
   function handleCustomerNameChange(value: string) {
     setCustomerName(value);
-    if (phone.trim()) searchCustomerByPhone(phone);
+    if (phone.trim()) searchCustomerByPhone(phone, value);
   }
 
   /* ==========================================

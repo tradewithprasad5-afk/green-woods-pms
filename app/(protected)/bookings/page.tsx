@@ -273,6 +273,11 @@ export default function BookingsPage() {
     setRainHeavenAmount,
   ] = useState("");
 
+  const [
+    infinityVillaAmount,
+    setInfinityVillaAmount,
+  ] = useState("");
+
   const [checkIn, setCheckIn] =
     useState("");
 
@@ -309,7 +314,7 @@ export default function BookingsPage() {
   ========================================== */
 
   useEffect(() => {
-    if (villa !== "Both Villas") {
+    if (villa !== "Both Villas" && villa !== "All Villas") {
       return;
     }
 
@@ -323,13 +328,15 @@ export default function BookingsPage() {
         ? 0
         : Number(rainHeavenAmount);
 
+    const infinity =
+      villa === "All Villas" && infinityVillaAmount.trim() !== ""
+        ? Number(infinityVillaAmount)
+        : 0;
+
     const combinedTotal =
-      (Number.isFinite(paradise)
-        ? paradise
-        : 0) +
-      (Number.isFinite(heaven)
-        ? heaven
-        : 0);
+      (Number.isFinite(paradise) ? paradise : 0) +
+      (Number.isFinite(heaven) ? heaven : 0) +
+      (Number.isFinite(infinity) ? infinity : 0);
 
     setTotalAmount(
       String(combinedTotal)
@@ -338,6 +345,7 @@ export default function BookingsPage() {
     villa,
     rainParadiseAmount,
     rainHeavenAmount,
+    infinityVillaAmount,
   ]);
 
   /* ==========================================
@@ -393,6 +401,8 @@ export default function BookingsPage() {
     setRainParadiseAmount("");
 
     setRainHeavenAmount("");
+
+    setInfinityVillaAmount("");
 
     setCheckIn("");
 
@@ -740,7 +750,7 @@ export default function BookingsPage() {
     let heavenAmount = 0;
 
     if (
-      villa === "Both Villas"
+      villa === "Both Villas" || villa === "All Villas"
     ) {
       paradiseAmount =
         rainParadiseAmount.trim() ===
@@ -782,9 +792,20 @@ export default function BookingsPage() {
         return;
       }
 
+      const infinityAmount =
+        villa === "All Villas" && infinityVillaAmount.trim() !== ""
+          ? Number(infinityVillaAmount)
+          : 0;
+
+      if (!Number.isFinite(infinityAmount) || infinityAmount < 0) {
+        alert("Infinity Villa amount cannot be negative.");
+        return;
+      }
+
       const combinedVillaTotal =
         paradiseAmount +
-        heavenAmount;
+        heavenAmount +
+        infinityAmount;
 
       if (
         finalAdvancePaid >
@@ -2475,6 +2496,8 @@ The Green Woods Team`;
           rainHeavenAmount
         }
 
+        infinityVillaAmount={infinityVillaAmount}
+
         guests={guests}
 
         checkIn={checkIn}
@@ -2524,6 +2547,8 @@ The Green Woods Team`;
         setRainHeavenAmount={
           setRainHeavenAmount
         }
+
+        setInfinityVillaAmount={setInfinityVillaAmount}
 
         setGuests={setGuests}
 

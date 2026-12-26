@@ -32,6 +32,7 @@ export interface Booking {
   balanceAmount: number;
 
   status: string;
+  bookingSource?: "Direct WhatsApp" | "Phone Call";
 
   consentStatus?: "Pending" | "Completed";
 

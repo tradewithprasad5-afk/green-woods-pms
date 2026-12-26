@@ -147,7 +147,7 @@ const CHECK_OUT_HOUR = 11;
     setVillaOccupancy(["Green Wood Villa", "Mountain Villa", "Infinity Villa"].map((name) => ({
       name,
       occupied: data.some((booking) =>
-        booking.status === "Confirmed" &&
+        booking.status !== "Cancelled" &&
         (
           booking.villa === name ||
           booking.villa === "All Villas" ||

@@ -2103,9 +2103,11 @@ export default function BookingsPage() {
     // Create a high-entropy, per-stay bearer token before sending the public
     // consent link. The token is written only by the authenticated admin UI.
     const consentToken = crypto.randomUUID() + crypto.randomUUID();
-    await Promise.all(uniqueBookings.map((item) =>
-      updateDoc(doc(db, "bookings", item.id), { consentToken })
-    ));
+    const consentTokenBatch = writeBatch(db);
+    uniqueBookings.forEach((item) => {
+      consentTokenBatch.update(doc(db, "bookings", item.id), { consentToken });
+    });
+    await consentTokenBatch.commit();
 
 
     const bookingNumbers =

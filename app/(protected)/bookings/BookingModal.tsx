@@ -408,8 +408,13 @@ export default function BookingModal({
                 }}
                 onChange={(e) => setAdvancePaid(e.target.value)}
                 className="w-full rounded-lg border p-2.5 text-sm sm:p-3 sm:text-base"
-                placeholder="Enter advance amount"
+                placeholder="Enter total advance received for this booking"
               />
+              {(villa === "Both Villas" || villa === "All Villas") && (
+                <p className="mt-1 text-xs text-green-700">
+                  Enter the guest's advance once for all selected villas. Green Woods PMS automatically allocates it villa-wise; you do not need to enter separate advances.
+                </p>
+              )}
             </div>
 
             {/* Balance */}

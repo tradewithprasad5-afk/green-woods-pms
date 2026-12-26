@@ -28,7 +28,6 @@ export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<"month" | "year" | "all">("month");
   const [totalBookings, setTotalBookings] = useState(0);
-  const [totalGuests, setTotalGuests] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [advanceReceived, setAdvanceReceived] = useState(0);
   const [pendingBalance, setPendingBalance] = useState(0);
@@ -78,15 +77,6 @@ const uniqueReservations = new Map<string, Booking>();
       if (!uniqueReservations.has(key)) uniqueReservations.set(key, booking);
     });
     setTotalBookings(uniqueReservations.size);
-    setTotalGuests([...uniqueReservations.values()].reduce((sum, booking) => {
-      const adults = Number((booking as Booking & { adults?: number }).adults);
-      const children = Number((booking as Booking & { children?: number }).children);
-      const savedGuestTotal = Number(booking.guests) || 0;
-      return sum + (Number.isFinite(adults) || Number.isFinite(children)
-        ? (Number.isFinite(adults) ? adults : 0) + (Number.isFinite(children) ? children : 0)
-        : savedGuestTotal);
-    }, 0));
-
     setTotalRevenue(
   filteredData.reduce((sum, booking) => sum + (booking.totalAmount || 0), 0)
 );
@@ -202,7 +192,6 @@ booking.balanceAmount > 0
 
           <StatsCards
             totalBookings={totalBookings}
-            totalGuests={totalGuests}
             totalRevenue={totalRevenue}
             advanceReceived={advanceReceived}
             pendingBalance={pendingBalance}

@@ -1666,7 +1666,11 @@ export default function BookingsPage() {
 
     else {
       setVilla(
-        editableBooking.villa
+        editableBooking.villa === "Rain Paradise"
+          ? "Green Wood Villa"
+          : editableBooking.villa === "Rain Heaven"
+            ? "Mountain Villa"
+            : editableBooking.villa
       );
 
       if (

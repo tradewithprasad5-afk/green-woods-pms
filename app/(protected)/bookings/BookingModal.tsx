@@ -22,6 +22,7 @@ interface BookingModalProps {
   advancePaid: string;
   balanceAmount: number;
   status: string;
+  bookingSource: string;
 
   setCustomerName: (value: string) => void;
   onPhoneChange: (value: string) => void;
@@ -39,6 +40,7 @@ interface BookingModalProps {
   setTotalAmount: (value: string) => void;
   setAdvancePaid: (value: string) => void;
   setStatus: (value: string) => void;
+  setBookingSource: (value: string) => void;
 
   onSave: () => void;
   onCancel: () => void;
@@ -66,6 +68,7 @@ export default function BookingModal({
   advancePaid,
   balanceAmount,
   status,
+  bookingSource,
 
   setCustomerName,
   onPhoneChange,
@@ -83,6 +86,7 @@ export default function BookingModal({
   setTotalAmount,
   setAdvancePaid,
   setStatus,
+  setBookingSource,
 
   onSave,
   onCancel,
@@ -422,6 +426,22 @@ export default function BookingModal({
                 readOnly
                 className="w-full rounded-lg border bg-gray-100 p-2.5 text-sm sm:p-3 sm:text-base"
               />
+            </div>
+
+            {/* Booking Channel */}
+
+            <div>
+              <label className="mb-1 block text-sm font-medium sm:text-base">
+                Booking Channel
+              </label>
+              <select
+                value={bookingSource}
+                onChange={(e) => setBookingSource(e.target.value)}
+                className="w-full rounded-lg border p-2.5 text-sm sm:p-3 sm:text-base"
+              >
+                <option>Direct WhatsApp</option>
+                <option>Phone Call</option>
+              </select>
             </div>
 
             {/* Status */}

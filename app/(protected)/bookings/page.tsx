@@ -900,8 +900,7 @@ export default function BookingsPage() {
           const paradiseBooking =
             uniqueSourceBookings.find(
               (item) =>
-                item.villa ===
-                "Rain Paradise"
+                (item.villa === "Green Wood Villa" || item.villa === "Rain Paradise")
             ) ||
             /* Repair an older accidental
              * `Both Villas` source record.
@@ -917,8 +916,7 @@ export default function BookingsPage() {
           const heavenBooking =
             uniqueSourceBookings.find(
               (item) =>
-                item.villa ===
-                "Rain Heaven"
+                (item.villa === "Mountain Villa" || item.villa === "Rain Heaven")
             );
 
           if (
@@ -983,7 +981,7 @@ export default function BookingsPage() {
                 ...commonData,
 
                 villa:
-                  "Rain Paradise",
+                  "Green Wood Villa",
 
                 totalAmount:
                   paradiseAmount,
@@ -1007,7 +1005,7 @@ export default function BookingsPage() {
                 ...commonData,
 
                 villa:
-                  "Rain Heaven",
+                  "Mountain Villa",
 
                 totalAmount:
                   heavenAmount,
@@ -1163,9 +1161,6 @@ export default function BookingsPage() {
             : villa === "All Villas"
               ? [...GREEN_WOODS_VILLAS]
               : [villa];
-
-        const normalizedPhone =
-          normalizePhone(phone);
 
         const normalizedCheckIn =
           normalizeDate(
@@ -1627,15 +1622,13 @@ export default function BookingsPage() {
     const hasParadise =
       effectiveSourceBookings.some(
         (item) =>
-          item.villa ===
-          "Rain Paradise"
+          (item.villa === "Green Wood Villa" || item.villa === "Rain Paradise")
       );
 
     const hasHeaven =
       effectiveSourceBookings.some(
         (item) =>
-          item.villa ===
-          "Rain Heaven"
+          (item.villa === "Mountain Villa" || item.villa === "Rain Heaven")
       );
 
     const hasBothLabel =
@@ -1752,8 +1745,7 @@ export default function BookingsPage() {
       );
 
       if (
-        editableBooking.villa ===
-        "Rain Paradise"
+        (editableBooking.villa === "Green Wood Villa" || editableBooking.villa === "Rain Paradise")
       ) {
         setRainParadiseAmount(
           String(
@@ -1764,8 +1756,7 @@ export default function BookingsPage() {
 
         setRainHeavenAmount("");
       } else if (
-        editableBooking.villa ===
-        "Rain Heaven"
+        (editableBooking.villa === "Mountain Villa" || editableBooking.villa === "Rain Heaven")
       ) {
         setRainParadiseAmount("");
 

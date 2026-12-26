@@ -197,41 +197,50 @@ async function savePayment() {
     return;
   }
 
-  const currentBalance = Number(selectedBooking.balanceAmount || 0);
-  const currentPaid = Number(selectedBooking.advancePaid || 0);
+  // A combined stay is stored as one booking document per villa.
+  // Treat the shared bookingGroupId as one financial booking here.
+  const groupBookings = selectedBooking.bookingGroupId
+    ? bookings.filter((item) => item.bookingGroupId === selectedBooking.bookingGroupId)
+    : [selectedBooking];
+  const financialBookings = groupBookings.length > 0 ? groupBookings : [selectedBooking];
+  const currentBalance = financialBookings.reduce((sum, item) => sum + Number(item.balanceAmount || 0), 0);
+  const currentPaid = financialBookings.reduce((sum, item) => sum + Number(item.advancePaid || 0), 0);
+  const currentTotal = financialBookings.reduce((sum, item) => sum + Number(item.totalAmount || 0), 0);
 
-  if (selectedBooking.status === "Cancelled" && paymentType !== "Refund") {
+  if (financialBookings.some((item) => item.status === "Cancelled") && paymentType !== "Refund") {
     alert("Only refunds can be recorded against a cancelled booking.");
     return;
   }
 
   if (paymentType !== "Extra Charge" && paymentType !== "Refund" && paymentValue > currentBalance) {
-    alert("Amount cannot exceed balance due.");
+    alert("Amount cannot exceed the combined balance due.");
     return;
   }
 
   if (paymentType === "Refund" && paymentValue > currentPaid) {
-    alert("Refund amount cannot exceed amount already paid.");
+    alert("Refund amount cannot exceed the combined amount already paid.");
     return;
   }
 
-  let newTotalAmount = Number(selectedBooking.totalAmount || 0);
-  let newAdvancePaid = currentPaid;
+  // Allocate a single received/refunded amount across the villa records.
+  // Rounding remainder is assigned to the final villa so totals reconcile exactly.
+  const allocationBasis = financialBookings.map((item) => {
+    if (paymentType === "Refund") return Math.max(0, Number(item.advancePaid || 0));
+    if (paymentType === "Extra Charge") return Math.max(0, Number(item.totalAmount || 0));
+    return Math.max(0, Number(item.balanceAmount || 0));
+  });
+  const basisTotal = allocationBasis.reduce((sum, value) => sum + value, 0);
+  let allocated = 0;
+  const allocations = financialBookings.map((item, index) => {
+    const share = index === financialBookings.length - 1
+      ? paymentValue - allocated
+      : basisTotal > 0
+        ? Math.round((paymentValue * allocationBasis[index]) / basisTotal)
+        : 0;
+    allocated += share;
+    return { bookingId: item.id, bookingNumber: item.bookingNumber, villa: item.villa, amount: share };
+  });
 
-  switch (paymentType) {
-    case "Advance":
-    case "Balance":
-      newAdvancePaid += paymentValue;
-      break;
-    case "Extra Charge":
-      newTotalAmount += paymentValue;
-      break;
-    case "Refund":
-      newAdvancePaid -= paymentValue;
-      break;
-  }
-
-  const newBalanceAmount = newTotalAmount - newAdvancePaid;
   const receiptNumber = `RCPT-${Date.now()}`;
 
   try {
@@ -240,6 +249,9 @@ async function savePayment() {
     batch.set(paymentRef, {
       receiptNumber,
       bookingNumber,
+      bookingGroupId: selectedBooking.bookingGroupId || null,
+      groupBookingNumbers: financialBookings.map((item) => item.bookingNumber),
+      villaAllocations: allocations,
       customerName,
       amount: paymentValue,
       paymentMethod,
@@ -247,14 +259,39 @@ async function savePayment() {
       notes,
       createdAt: serverTimestamp(),
     });
-    batch.update(doc(db, "bookings", selectedBooking.id), {
-      totalAmount: newTotalAmount,
-      advancePaid: newAdvancePaid,
-      balanceAmount: newBalanceAmount,
+
+    financialBookings.forEach((item, index) => {
+      const share = allocations[index].amount;
+      const itemTotal = Number(item.totalAmount || 0);
+      const itemPaid = Number(item.advancePaid || 0);
+      let nextTotal = itemTotal;
+      let nextPaid = itemPaid;
+
+      switch (paymentType) {
+        case "Advance":
+        case "Balance":
+          nextPaid += share;
+          break;
+        case "Extra Charge":
+          nextTotal += share;
+          break;
+        case "Refund":
+          nextPaid -= share;
+          break;
+      }
+
+      batch.update(doc(db, "bookings", item.id), {
+        totalAmount: nextTotal,
+        advancePaid: nextPaid,
+        balanceAmount: nextTotal - nextPaid,
+      });
     });
+
     await batch.commit();
 
-    alert("Payment saved successfully.");
+    alert(selectedBooking.bookingGroupId
+      ? "Combined payment saved and allocated across all villas."
+      : "Payment saved successfully.");
 
     setShowForm(false);
     setBookingNumber("");

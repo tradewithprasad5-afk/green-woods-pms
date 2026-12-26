@@ -53,7 +53,7 @@ const currentMonth = now.getMonth();
 const currentYear = now.getFullYear();
 
 const filteredStatsBookings = bookings.filter((booking) => {
-  
+  if (booking.status === "Cancelled") return false;
   if (!booking.checkIn) return false;
 
   const checkIn = new Date(booking.checkIn);
@@ -78,17 +78,17 @@ const filteredStatsBookings = bookings.filter((booking) => {
 });
 
 const totalRevenue = filteredStatsBookings.reduce(
-  (sum, booking) => sum + booking.totalAmount,
+  (sum, booking) => sum + Number(booking.totalAmount || 0),
   0
 );
 
 const totalReceived = filteredStatsBookings.reduce(
-  (sum, booking) => sum + booking.advancePaid,
+  (sum, booking) => sum + Number(booking.advancePaid || 0),
   0
 );
 
 const totalOutstanding = filteredStatsBookings.reduce(
-  (sum, booking) => sum + booking.balanceAmount,
+  (sum, booking) => sum + Number(booking.balanceAmount || 0),
   0
 );
 
@@ -211,17 +211,25 @@ async function savePayment() {
   }
     const paymentValue = Number(amount);
 
-if (paymentValue <= 0) {
-  alert("Payment amount must be greater than zero.");
+if (!Number.isFinite(paymentValue) || paymentValue <= 0) {
+  alert("Enter a valid payment amount greater than zero.");
   return;
 }
 if (
   selectedBooking &&
   paymentType !== "Extra Charge" &&
   paymentType !== "Refund" &&
-  paymentValue > selectedBooking.balanceAmount
+  paymentValue > Number(selectedBooking.balanceAmount || 0)
 ) {
   alert("Amount cannot exceed balance due.");
+  return;
+}
+if (
+  selectedBooking &&
+  paymentType === "Refund" &&
+  paymentValue > Number(selectedBooking.advancePaid || 0)
+) {
+  alert("Refund amount cannot exceed amount already paid.");
   return;
 }
 const receiptNumber = `RCPT-${Date.now()}`;
@@ -258,11 +266,6 @@ switch (paymentType) {
     break;
 
   case "Refund":
-    if (paymentValue > newAdvancePaid) {
-      alert("Refund amount cannot exceed amount paid.");
-      return;
-    }
-
     newAdvancePaid -= paymentValue;
     break;
 }
@@ -315,7 +318,7 @@ const filteredBookings = bookings
   .filter((booking) => {
     // Search
     const matchesSearch =
-      booking.bookingNumber
+      String(booking.bookingNumber || "")
         .toLowerCase()
         .includes(search.toLowerCase()) ||
       booking.customerName

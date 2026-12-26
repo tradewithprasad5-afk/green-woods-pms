@@ -4,8 +4,6 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 
-const ADMIN_EMAIL = "vicharetejas9@gmail.com";
-
 export default function ProtectedRoute({
   children,
 }: {
@@ -22,9 +20,6 @@ export default function ProtectedRoute({
       return; 
     }
 
-    if (user.email !== ADMIN_EMAIL) {
-      router.replace("/login");
-    }
   }, [user, loading, router]);
 
   if (loading) {
@@ -35,7 +30,7 @@ export default function ProtectedRoute({
     );
   }
 
-  if (!user || user.email !== ADMIN_EMAIL) {
+  if (!user) {
     return null;
   }
 

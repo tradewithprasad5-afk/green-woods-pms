@@ -2138,8 +2138,7 @@ export default function BookingsPage() {
       );
     }
 
-    const consentLink =
-      `${window.location.origin}/guest/consent/${primaryBookingNumber}?brand=green-woods-v2`;
+
 
     const villaLines = villas
   .flatMap((villa) =>
@@ -2153,6 +2152,18 @@ export default function BookingsPage() {
     (villa, index, array) =>
       array.indexOf(villa) === index
   );
+
+    const villaPreviewKey = villaLines
+      .map((villa) =>
+        villa === "Mountain Villa"
+          ? "mountain-villa"
+          : villa === "Infinity Villa"
+            ? "infinity-villa"
+            : "green-wood-villa"
+      )
+      .join("-and-") || "green-wood-villa";
+    const consentLink =
+      `${window.location.origin}/guest/consent/${primaryBookingNumber}/${villaPreviewKey}?brand=green-woods-v3`;
 
 const message =
   `Hello ${editableBooking.customerName},

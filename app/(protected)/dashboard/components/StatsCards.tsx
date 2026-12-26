@@ -26,8 +26,8 @@ export default function StatsCards({ totalBookings, totalRevenue, advanceReceive
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">{card.title}</p>
-              <h2 className="mt-2 truncate text-base font-bold leading-tight text-slate-900 sm:mt-3 sm:text-xl lg:text-2xl">{card.value}</h2>
-              <p className="mt-1.5 truncate text-[11px] text-slate-400 sm:mt-3 sm:text-sm">{card.subtitle}</p>
+              <h2 className="mt-2 whitespace-nowrap text-[clamp(1rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight text-slate-900 sm:mt-3">{card.value}</h2>
+              <p className="mt-1.5 whitespace-normal text-[11px] leading-snug text-slate-400 sm:mt-3 sm:text-sm">{card.subtitle}</p>
             </div>
             <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 lg:h-12 lg:w-12 ${card.iconBg}`}><Icon className={`h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 ${card.iconColor}`} /></div>
           </div>

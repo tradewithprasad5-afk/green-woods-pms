@@ -5,10 +5,8 @@ import {
   collection,
   getDocs,
   getDoc,
-  addDoc,
   serverTimestamp,
   doc,
-  updateDoc,
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";

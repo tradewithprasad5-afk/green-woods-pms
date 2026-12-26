@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "Green Woods PMS",
   webDir: "public",
   server: {
-    url: "https://green-woods-pms.vercel.app",
+    url: "https://green-woods-pms-rvms.vercel.app",
     cleartext: false,
   },
 };

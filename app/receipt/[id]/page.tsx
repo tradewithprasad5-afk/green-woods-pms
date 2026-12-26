@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import Image from "next/image";
-import { db } from "../../lib/firebase";
 import { useParams } from "next/navigation";
 import {
   MapPin,
@@ -41,31 +38,29 @@ export default function BookingReceiptPage() {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [phone, setPhone] = useState("");
-
-  async function loadBooking() {
-    const bookingSnap = await getDoc(doc(db, "bookings", id as string));
-
-    if (!bookingSnap.exists()) return;
-
-    const bookingData = bookingSnap.data() as Booking;
-
-    if (bookingData.customerId) {
-      const customerSnap = await getDoc(
-        doc(db, "customers", bookingData.customerId)
-      );
-
-      if (customerSnap.exists()) {
-        const customer = customerSnap.data() as Customer;
-        bookingData.phone = customer.phone || "";
-      }
-    }
-
-    setBooking(bookingData);
-    setPhone(bookingData.phone || "");
-  }
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (id) loadBooking();
+    if (!id) return;
+    const controller = new AbortController();
+    async function loadBooking() {
+      try {
+        setError("");
+        const response = await fetch(`/api/booking-receipt/${encodeURIComponent(String(id))}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load booking receipt");
+        setBooking(result.booking as Booking);
+        setPhone(result.booking.phone || "");
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Unable to load booking receipt");
+      }
+    }
+    void loadBooking();
+    return () => controller.abort();
   }, [id]);
 
   const formatDate = (date?: string) => {
@@ -88,20 +83,13 @@ export default function BookingReceiptPage() {
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-700 to-blue-500 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 print:bg-blue-700 print:bg-none">
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 text-center sm:text-left">
-              <div className="rounded-2xl bg-white p-3 shadow-lg shrink-0">
-                <Image
-                  src="/logo/rain-villa-logo.jpeg"
-                  alt="Rain Villas"
-                  width={150}
-                  height={150}
-                  priority
-                  className="h-20 w-20 sm:h-28 sm:w-28 lg:h-[150px] lg:w-[150px] object-contain"
-                />
+              <div className="flex h-20 w-20 sm:h-28 sm:w-28 lg:h-[150px] lg:w-[150px] shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-700 shadow-lg">
+                <Leaf size={76} strokeWidth={1.6} />
               </div>
 
               <div className="text-white">
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide">
-                  Rain Villa
+                  Green Woods
                 </h1>
 
                 <p className="mt-2 text-base sm:text-lg lg:text-xl font-medium tracking-wide">
@@ -126,8 +114,13 @@ export default function BookingReceiptPage() {
           </div>
 
           {!booking ? (
-            // Skeleton loading state — reads as "content incoming"
-            // rather than a bare, easy-to-miss text string.
+            error ? (
+              <div className="m-6 rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
+                <h2 className="text-xl font-semibold">Receipt unavailable</h2>
+                <p className="mt-2">{error}</p>
+                <p className="mt-2 text-sm">Please check the booking link or contact Green Woods management.</p>
+              </div>
+            ) : (
             <div className="p-4 sm:p-6 lg:p-10 space-y-6">
               <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -137,6 +130,7 @@ export default function BookingReceiptPage() {
               </div>
               <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
             </div>
+            )
           ) : (
             <div className="p-4 sm:p-6 lg:p-10">
               {/* Booking Details */}
@@ -280,12 +274,12 @@ export default function BookingReceiptPage() {
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-800">
-                    Thank You for Choosing Rain Villa
+                    Thank You for Choosing Green Woods
                   </h2>
 
                   <p className="mx-auto mt-6 max-w-3xl text-base sm:text-lg leading-7 sm:leading-9 text-slate-600">
                     We sincerely appreciate your reservation and thank you
-                    for choosing Rain Villa for your stay.
+                    for choosing Green Woods for your stay.
                     <br />
                     <br />
                     We look forward to welcoming you and hope you enjoy a
@@ -298,7 +292,7 @@ export default function BookingReceiptPage() {
               {/* Footer */}
               <div className="mt-10 border-t border-slate-200 pt-10">
                 <h3 className="mb-8 text-center text-2xl sm:text-3xl font-bold text-blue-700">
-                  Rain Villa
+                  Green Woods
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -315,11 +309,11 @@ export default function BookingReceiptPage() {
                     </p>
 
                     <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      9527249988
+                      Contact details to be updated
                     </p>
 
                     <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      9923506006
+                      
                     </p>
                   </div>
 
@@ -336,7 +330,7 @@ export default function BookingReceiptPage() {
                     </p>
 
                     <p className="break-words text-base sm:text-lg font-medium text-slate-800">
-                      rainvilla.igatpuri@gmail.com
+                      Contact email to be updated
                     </p>
                   </div>
 
@@ -353,12 +347,12 @@ export default function BookingReceiptPage() {
                     </p>
 
                     <a
-                      href="https://rainvilla.in"
+                      href="#"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-base sm:text-lg font-semibold text-blue-600 hover:underline"
                     >
-                      www.rainvilla.in
+                      Website details to be updated
                     </a>
                   </div>
                 </div>
@@ -374,7 +368,7 @@ export default function BookingReceiptPage() {
                       </h4>
 
                       <p className="mt-2 text-slate-600">
-                        Thank you for trusting Rain Villa for your stay.
+                        Thank you for trusting Green Woods for your stay.
                       </p>
                     </div>
 

@@ -17,7 +17,20 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Green Woods PMS",
-  description: "Green Woods Property Management System",
+  description: "Green Woods Villa Stays — booking and guest information.",
+  openGraph: {
+    title: "Green Woods Villa Stays",
+    description: "Welcome to Green Woods. Your villa booking details and guest information.",
+    images: [{ url: "/green-woods-share.svg", width: 1200, height: 630, alt: "Green Woods Villa Stays" }],
+    siteName: "Green Woods",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Green Woods Villa Stays",
+    description: "Welcome to Green Woods.",
+    images: ["/green-woods-share.svg"],
+  },
 };
 
 export default function RootLayout({

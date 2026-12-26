@@ -21,7 +21,9 @@ export default function LoginPage() {
     setMessage("");
 
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      const identifier = email.trim().toLowerCase();
+      const loginEmail = identifier.includes("@") ? identifier : `${identifier}@accounts.greenwoodspms.com`;
+      await signInWithEmailAndPassword(auth, loginEmail, password);
       router.replace("/dashboard");
     } catch {
       setError("Invalid email or password. Use Forgot password if you need to set a new password.");
@@ -36,7 +38,7 @@ export default function LoginPage() {
     setMessage("");
 
     if (!accountEmail) {
-      setError("Enter your admin email first, then select Forgot password.");
+      setError("Enter your email address first, then select Forgot password.");
       return;
     }
 
@@ -64,14 +66,14 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
       <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
         <h1 className="text-3xl font-bold text-center mb-2">Green Woods PMS</h1>
-        <p className="text-gray-500 text-center mb-8">Administrator Login</p>
+        <p className="text-gray-500 text-center mb-8">Owner & Client Login</p>
 
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block mb-2 font-medium" htmlFor="email">Email</label>
+            <label className="block mb-2 font-medium" htmlFor="email">User ID or email</label>
             <input
               id="email"
-              type="email"
+              type="text"
               autoComplete="username"
               className="w-full border rounded-lg px-4 py-3"
               value={email}

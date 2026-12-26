@@ -623,7 +623,7 @@ General Liability Waiver
 
 <p>
 
-I understand The Rain Villa is not responsible for:
+I understand Green Woods is not responsible for:
 
 • Personal belongings
 

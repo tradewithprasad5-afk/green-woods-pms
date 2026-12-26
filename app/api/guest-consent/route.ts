@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/app/lib/firebaseAdmin";
+import { getAdminDb } from "@/app/lib/firebaseAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +21,7 @@ function publicBooking(doc: FirebaseFirestore.QueryDocumentSnapshot) {
 
 export async function GET(request: NextRequest) {
   try {
+    const adminDb = getAdminDb();
     const bookingNumber = request.nextUrl.searchParams.get("bookingNumber")?.trim();
     if (!bookingNumber || bookingNumber.length > 40) return NextResponse.json({ error: "Invalid booking number" }, { status: 400 });
     const snapshot = await adminDb.collection("bookings").where("bookingNumber", "==", bookingNumber).limit(1).get();
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const adminDb = getAdminDb();
     const body = await request.json();
     const bookingNumber = String(body.bookingNumber || "").trim();
     const guestName = String(body.guestName || "").trim();

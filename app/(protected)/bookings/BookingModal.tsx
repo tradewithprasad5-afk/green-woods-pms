@@ -13,6 +13,7 @@ interface BookingModalProps {
   villa: string;
   rainParadiseAmount: string;
   rainHeavenAmount: string;
+  infinityVillaAmount: string;
   guests: number;
   checkIn: string;
   checkOut: string;
@@ -30,6 +31,7 @@ interface BookingModalProps {
   setVilla: (value: string) => void;
   setRainParadiseAmount: (value: string) => void;
   setRainHeavenAmount: (value: string) => void;
+  setInfinityVillaAmount: (value: string) => void;
   setGuests: (value: number) => void;
   setCheckIn: (value: string) => void;
   setCheckOut: (value: string) => void;
@@ -55,6 +57,7 @@ export default function BookingModal({
   villa,
   rainParadiseAmount,
   rainHeavenAmount,
+  infinityVillaAmount,
   guests,
   checkIn,
   checkOut,
@@ -72,6 +75,7 @@ export default function BookingModal({
   setVilla,
   setRainParadiseAmount,
   setRainHeavenAmount,
+  setInfinityVillaAmount,
   setGuests,
   setCheckIn,
   setCheckOut,
@@ -194,13 +198,14 @@ export default function BookingModal({
 
                 {(!editingId || allowBothVillas) && (
                   <option>Both Villas</option>
+                  <option>All Villas</option>
                 )}
               </select>
             </div>
 
             {/* Both Villas Pricing */}
 
-            {villa === "Both Villas" && (
+            {(villa === "Both Villas" || villa === "All Villas") && (
               <>
                 <div>
                   <label className="mb-1 block text-sm font-medium sm:text-base">
@@ -255,6 +260,22 @@ export default function BookingModal({
                     placeholder="Enter amount"
                   />
                 </div>
+                {villa === "All Villas" && (
+                  <div>
+                    <label className="mb-1 block text-sm font-medium sm:text-base">
+                      Infinity Villa Amount
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step="1"
+                      value={infinityVillaAmount}
+                      onChange={(e) => setInfinityVillaAmount(e.target.value)}
+                      className="w-full rounded-lg border p-2.5 text-sm sm:p-3 sm:text-base"
+                      placeholder="Enter amount"
+                    />
+                  </div>
+                )}
               </>
             )}
 
@@ -349,9 +370,9 @@ export default function BookingModal({
                   }
                 }}
                 onChange={(e) => setTotalAmount(e.target.value)}
-                readOnly={villa === "Both Villas"}
+                readOnly={villa === "Both Villas" || villa === "All Villas"}
                 className={`w-full rounded-lg border p-2.5 text-sm sm:p-3 sm:text-base ${
-                  villa === "Both Villas"
+                  villa === "Both Villas" || villa === "All Villas"
                     ? "bg-gray-100"
                     : ""
                 }`}

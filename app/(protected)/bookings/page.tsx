@@ -2139,7 +2139,7 @@ export default function BookingsPage() {
     }
 
     const consentLink =
-      `${window.location.origin}/guest/consent/${primaryBookingNumber}`;
+      `${window.location.origin}/guest/consent/${primaryBookingNumber}?brand=green-woods-v2`;
 
     const villaLines = villas
   .flatMap((villa) =>

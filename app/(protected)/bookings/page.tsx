@@ -908,7 +908,7 @@ export default function BookingsPage() {
           const currentStayIds = new Set(
             existingBooking.bookingGroupId
               ? bookings.filter((item) => item.bookingGroupId === existingBooking.bookingGroupId).map((item) => item.id)
-              : [existingBooking.id]
+              : getRelatedStayBookings(existingBooking, bookings).map((item) => item.id)
           );
           const requestedEditVillas = villa === "All Villas"
             ? GREEN_WOODS_VILLAS

@@ -161,7 +161,17 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
             new Set(sourceBookings.map((item) => item.bookingNumber).filter(Boolean))
           ),
           villas: Array.from(
-            new Set(sourceBookings.map((item) => item.villa).filter(Boolean))
+            new Set(
+              sourceBookings
+                .flatMap((item) => {
+                  const villa = String(item.villa || "");
+                  if (villa === "Both Villas") return ["Green Wood Villa", "Mountain Villa"];
+                  if (villa === "All Villas") return ["Green Wood Villa", "Mountain Villa", "Infinity Villa"];
+                  if (villa === "Rain Paradise") return ["Green Wood Villa"];
+                  if (villa === "Rain Heaven") return ["Mountain Villa"];
+                  return villa ? [villa] : [];
+                })
+            )
           ),
           sourceBookingIds: sourceBookings.map((item) => item.id),
           sourceBookings,
@@ -281,7 +291,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
         villa: villas
           .flatMap((villa) =>
             villa === "Both Villas"
-              ? ["Rain Paradise", "Rain Heaven"]
+              ? ["Green Wood Villa", "Mountain Villa"]
               : [villa]
           )
           .filter(Boolean)
@@ -290,7 +300,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
         villas: villas
           .flatMap((villa) =>
             villa === "Both Villas"
-              ? ["Rain Paradise", "Rain Heaven"]
+              ? ["Green Wood Villa", "Mountain Villa"]
               : [villa]
           )
           .filter(Boolean)
@@ -337,11 +347,11 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
       const code = error?.code || "";
       if (code === "permission-denied") {
         alert(
-          "Consent submission was not permitted. Please contact The Rain Villa management."
+          "Consent submission was not permitted. Please contact Green Woods management."
         );
       } else if (code === "failed-precondition") {
         alert(
-          "Consent could not be submitted because the booking data is not ready. Please contact The Rain Villa management."
+          "Consent could not be submitted because the booking data is not ready. Please contact Green Woods management."
         );
       } else {
         alert(
@@ -373,7 +383,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
       <div className="bg-slate-800 px-8 py-6">
 
         <h1 className="text-3xl font-bold text-white">
-          THE RAIN VILLA
+          GREEN WOODS
         </h1>
 
         <p className="text-slate-200 mt-2">
@@ -394,7 +404,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
 
           <p className="mt-4 text-gray-700 leading-8">
 
-            Welcome to <strong>The Rain Villa</strong>.
+            Welcome to <strong>Green Woods</strong>.
 
             <br /><br />
 
@@ -883,7 +893,7 @@ onChange={(e) => setHouseRules(e.target.checked)}
                 </h3>
 
                 <p className="text-gray-700 mt-2">
-                  The Rain Villa shall not be liable for accidents,
+                  Green Woods shall not be liable for accidents,
                   injuries or loss of personal belongings arising from
                   the use of the swimming pool.
                 </p>
@@ -1162,7 +1172,7 @@ onChange={(e) => setHouseRules(e.target.checked)}
                 </h3>
 
                 <p className="mt-2 text-gray-700">
-                  The Rain Villa shall not be responsible for the loss,
+                  Green Woods shall not be responsible for the loss,
                   theft or damage of cash, jewellery, electronic devices,
                   vehicles or any personal belongings kept within or
                   outside the property.
@@ -1192,7 +1202,7 @@ onChange={(e) => setHouseRules(e.target.checked)}
                 </h3>
 
                 <p className="mt-2 text-gray-700">
-                  The Rain Villa shall not be liable for disruption,
+                  Green Woods shall not be liable for disruption,
                   cancellation or inconvenience caused by heavy rain,
                   landslides, natural disasters, government restrictions,
                   electricity failures or any event beyond management's
@@ -1209,7 +1219,7 @@ onChange={(e) => setHouseRules(e.target.checked)}
               <p className="text-gray-700 leading-7">
 
                 By accepting this waiver, I acknowledge that I have read,
-                understood and voluntarily agree to release The Rain Villa,
+                understood and voluntarily agree to release Green Woods,
                 its owners, management and staff from liability for any
                 personal injury, accident, property loss or inconvenience,
                 except where prohibited by applicable law.
@@ -1383,7 +1393,7 @@ onChange={(e) => setGuestDeclaration(e.target.checked)}
                 Consent Form is true and complete. I have read,
                 understood and voluntarily accepted all policies,
                 liabilities, financial responsibilities, safety rules
-                and terms of stay at The Rain Villa. I understand that
+                and terms of stay at Green Woods. I understand that
                 this electronic signature has the same legal validity
                 as my handwritten signature.
               </p>

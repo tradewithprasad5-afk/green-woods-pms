@@ -197,8 +197,10 @@ export default function BookingModal({
                 {/* Both Villas is available for NEW and EDIT bookings. */}
 
                 {(!editingId || allowBothVillas) && (
-                  <option>Both Villas</option>
-                  <option>All Villas</option>
+                  <>
+                    <option>Both Villas</option>
+                    <option>All Villas</option>
+                  </>
                 )}
               </select>
             </div>

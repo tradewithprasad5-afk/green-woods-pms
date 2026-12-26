@@ -486,7 +486,8 @@ export default function BookingsPage() {
 
   function findCustomerByPhone(
     phoneNumber: string,
-    excludeCustomerId?: string
+    excludeCustomerId?: string,
+    guestName?: string
   ) {
     const normalized =
       normalizePhone(phoneNumber);
@@ -518,11 +519,12 @@ export default function BookingsPage() {
           return false;
         }
 
-        return (
-          normalizePhone(
-            customer.phone || ""
-          ) === normalized
-        );
+        const samePhone =
+          normalizePhone(customer.phone || "") === normalized;
+        const sameGuestName =
+          Boolean(guestName) &&
+          normalizeName(customer.name) === normalizeName(guestName);
+        return samePhone && sameGuestName;
       }
     );
   }
@@ -559,7 +561,9 @@ export default function BookingsPage() {
      */
     const customer =
       findCustomerByPhone(
-        phoneNumber
+        phoneNumber,
+        undefined,
+        customerName
       );
 
     if (customer) {
@@ -576,7 +580,14 @@ export default function BookingsPage() {
       );
     } else {
       setCustomerId("");
+      setEmail("");
+      setAddress("");
     }
+  }
+
+  function handleCustomerNameChange(value: string) {
+    setCustomerName(value);
+    if (phone.trim()) searchCustomerByPhone(phone);
   }
 
   /* ==========================================
@@ -865,7 +876,7 @@ export default function BookingsPage() {
       const existingCustomer =
         editingId
           ? undefined
-          : findCustomerByPhone(phone);
+          : findCustomerByPhone(phone, undefined, customerName);
 
       if (
         existingCustomer
@@ -2430,9 +2441,7 @@ The Green Woods Team`;
 
         status={status}
 
-        setCustomerName={
-          setCustomerName
-        }
+        setCustomerName={handleCustomerNameChange}
 
         onPhoneChange={(
           value

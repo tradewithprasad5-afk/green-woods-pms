@@ -1168,7 +1168,7 @@ export default function BookingsPage() {
           );
 
         if (status !== "Cancelled") {
-          const conflictingBooking = bookingSnapshot.docs
+          const conflictingBooking: any = bookingSnapshot.docs
             .map((bookingDoc) => ({
               id: bookingDoc.id,
               ...bookingDoc.data(),

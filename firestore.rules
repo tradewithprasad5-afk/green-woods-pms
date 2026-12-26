@@ -20,8 +20,10 @@ service cloud.firestore {
       allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
       allow write: if false;
     }
-    match /{document=**} {
-      allow read, write: if canUsePms();
+    match /{collection}/{document=**} {
+      allow read, write: if canUsePms()
+        && collection != "pmsUsers"
+        && collection != "pmsUserProfiles";
     }
   }
 }

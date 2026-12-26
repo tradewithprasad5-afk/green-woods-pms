@@ -13,21 +13,37 @@ export async function checkAvailability(
     ...doc.data(),
   }));
 
+  const villaNamesForBooking = (value: string): string[] => {
+    if (value === "Both Villas") return ["Green Wood Villa", "Mountain Villa"];
+    if (value === "All Villas") return villas.map((item) => item.name);
+    if (value === "Rain Paradise") return ["Green Wood Villa"];
+    if (value === "Rain Heaven") return ["Mountain Villa"];
+    if (value.includes(" + ")) return value.split(" + ").map((name) => name.trim());
+    return [value];
+  };
+
+  const dateOnly = (value: Date | string) => {
+    const raw = typeof value === "string" ? value : value.toISOString().slice(0, 10);
+    const [year, month, day] = raw.slice(0, 10).split("-").map(Number);
+    return new Date(year, month - 1, day);
+  };
+
   return villas.map((villa) => {
     const conflict = bookings.find((booking: any) => {
-      // Only compare bookings for this villa
-      if (booking.villa !== villa.name) return false;
+      // Match both single-villa and legacy grouped booking labels.
+      if (!villaNamesForBooking(String(booking.villa || "")).includes(villa.name)) return false;
 
-      // Ignore cancelled/pending bookings
-      if (booking.status !== "Confirmed") return false;
+      // Pending and confirmed reservations both block availability.
+      if (booking.status === "Cancelled") return false;
+      if (!booking.checkIn || !booking.checkOut) return false;
 
-      const bookingIn = new Date(booking.checkIn);
-      const bookingOut = new Date(booking.checkOut);
+      const bookingIn = dateOnly(booking.checkIn);
+      const bookingOut = dateOnly(booking.checkOut);
 
-      // Check if requested dates overlap
+      // Check-in is inclusive; check-out is exclusive.
       return (
-        checkIn < bookingOut &&
-        checkOut > bookingIn
+        dateOnly(checkIn) < bookingOut &&
+        dateOnly(checkOut) > bookingIn
       );
     });
 

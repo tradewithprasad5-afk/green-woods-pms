@@ -2033,7 +2033,7 @@ export default function BookingsPage() {
      Send Consent
   ========================================== */
 
-  function sendConsent(
+  async function sendConsent(
     booking: Booking
   ) {
     const editableBooking =
@@ -2100,6 +2100,13 @@ export default function BookingsPage() {
   editableBooking.bookingNumber ||
   "";
 
+    // Create a high-entropy, per-stay bearer token before sending the public
+    // consent link. The token is written only by the authenticated admin UI.
+    const consentToken = crypto.randomUUID() + crypto.randomUUID();
+    await Promise.all(uniqueBookings.map((item) =>
+      updateDoc(doc(db, "bookings", item.id), { consentToken })
+    ));
+
 
     const bookingNumbers =
       uniqueBookings
@@ -2163,7 +2170,7 @@ export default function BookingsPage() {
       )
       .join("-and-") || "green-wood-villa";
     const consentLink =
-      `${window.location.origin}/guest/consent/${primaryBookingNumber}/${villaPreviewKey}?brand=green-woods-v3`;
+      `${window.location.origin}/guest/consent/${primaryBookingNumber}/${villaPreviewKey}?token=${encodeURIComponent(consentToken)}&brand=green-woods-v3`;
 
 const message =
   `Hello ${editableBooking.customerName},

@@ -867,6 +867,32 @@ export default function BookingsPage() {
           return;
         }
 
+        if (status !== "Cancelled") {
+          const currentStayIds = new Set(
+            existingBooking.bookingGroupId
+              ? bookings.filter((item) => item.bookingGroupId === existingBooking.bookingGroupId).map((item) => item.id)
+              : [existingBooking.id]
+          );
+          const requestedEditVillas = villa === "All Villas"
+            ? GREEN_WOODS_VILLAS
+            : villa === "Both Villas"
+              ? GREEN_WOODS_VILLAS.slice(0, 2)
+              : [villa];
+          const conflict = bookings.find((item) => {
+            if (currentStayIds.has(item.id) || item.status === "Cancelled") return false;
+            const inDate = normalizeDate(item.checkIn);
+            const outDate = normalizeDate(item.checkOut);
+            if (!inDate || !outDate) return false;
+            if (!(normalizeDate(checkIn) < outDate && normalizeDate(checkOut) > inDate)) return false;
+            return requestedEditVillas.some((name) => villasForBooking(item.villa).includes(name));
+          });
+          if (conflict) {
+            const conflictVilla = villasForBooking(conflict.villa).find((name) => requestedEditVillas.includes(name)) || conflict.villa;
+            alert(`${conflictVilla} is already reserved for some or all of the selected dates. The existing booking was not changed.`);
+            return;
+          }
+        }
+
         const relatedStayBookings =
           getRelatedStayBookings(
             existingBooking,

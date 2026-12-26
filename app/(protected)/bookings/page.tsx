@@ -748,6 +748,7 @@ export default function BookingsPage() {
 
     let paradiseAmount = 0;
     let heavenAmount = 0;
+    let infinityAmount = 0;
 
     if (
       villa === "Both Villas" || villa === "All Villas"
@@ -792,7 +793,7 @@ export default function BookingsPage() {
         return;
       }
 
-      const infinityAmount =
+      infinityAmount =
         villa === "All Villas" && infinityVillaAmount.trim() !== ""
           ? Number(infinityVillaAmount)
           : 0;

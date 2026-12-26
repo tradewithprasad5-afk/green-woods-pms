@@ -56,7 +56,7 @@ export default function ReceiptPage() {
       <div className="bg-white shadow print:shadow-none rounded-xl print:rounded-none w-full max-w-2xl p-10">
 
         <h1 className="text-3xl font-bold text-center">
-          Rain Villas
+          Green Woods
         </h1>
 
         <p className="text-center text-gray-500 mb-8">

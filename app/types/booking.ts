@@ -1,6 +1,7 @@
 export interface Booking {
   id: string;
   bookingNumber?: string;
+  bookingGroupId?: string;
 
   customerName: string;
   villa: string;

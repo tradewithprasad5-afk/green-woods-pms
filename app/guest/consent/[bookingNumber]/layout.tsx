@@ -1,28 +1,19 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rain-villas-pms-2t1k.vercel.app"),
-
-  title: "The Rain Villa",
-  description: "Luxury Villa Booking & Guest Consent",
-
+  metadataBase: new URL("https://green-woods-pms-rvms.vercel.app"),
+  title: "Green Woods | Guest Consent",
+  description: "Green Woods Villa Booking & Guest Consent Form",
   openGraph: {
-    title: "The Rain Villa",
-    description: "Luxury Villa Booking & Guest Consent",
+    title: "Green Woods",
+    description: "Guest booking and consent form for Green Wood Villa, Mountain Villa and Infinity Villa.",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "The Rain Villa",
-      },
-    ],
+    siteName: "Green Woods",
   },
-
   twitter: {
-    card: "summary_large_image",
-    images: ["/og-image.png"],
+    card: "summary",
+    title: "Green Woods",
+    description: "Green Woods Villa Booking & Guest Consent Form",
   },
 };
 

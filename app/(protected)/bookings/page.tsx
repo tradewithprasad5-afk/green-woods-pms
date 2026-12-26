@@ -1026,6 +1026,7 @@ export default function BookingsPage() {
               advancePaid: villaAdvance,
               balanceAmount: amount - villaAdvance,
               status,
+              bookingSource,
               bookingGroupId: repairGroupId,
             });
           });
@@ -1067,6 +1068,7 @@ export default function BookingsPage() {
               finalBalanceAmount,
 
             status,
+            bookingSource,
 
             ...(existingBooking.bookingGroupId
               ? {

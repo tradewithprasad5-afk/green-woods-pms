@@ -12,6 +12,7 @@ export interface Booking {
   guests: number;
 
   status: string;
+  bookingSource?: "Direct WhatsApp" | "Phone Call";
 
   totalAmount: number;
   advancePaid: number;

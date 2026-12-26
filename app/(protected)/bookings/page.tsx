@@ -1164,6 +1164,19 @@ export default function BookingsPage() {
               ? [...GREEN_WOODS_VILLAS]
               : [villa];
 
+        const normalizedPhone =
+          normalizePhone(phone);
+
+        const normalizedCheckIn =
+          normalizeDate(
+            checkIn
+          );
+
+        const normalizedCheckOut =
+          normalizeDate(
+            checkOut
+          );
+
         if (status !== "Cancelled") {
           const conflictingBooking = bookingSnapshot.docs
             .map((bookingDoc) => ({
@@ -1190,115 +1203,6 @@ export default function BookingsPage() {
             return;
           }
         }
-
-        const normalizedPhone =
-          normalizePhone(phone);
-
-        const normalizedCheckIn =
-          normalizeDate(
-            checkIn
-          );
-
-        const normalizedCheckOut =
-          normalizeDate(
-            checkOut
-          );
-
-        /* ==========================================
-           FIND SAME GUEST + SAME DATES
-        ========================================== */
-
-        const sameStayBookings =
-          bookingSnapshot.docs
-            .map(
-              (bookingDoc) => ({
-                id: bookingDoc.id,
-                ...bookingDoc.data(),
-              })
-            )
-            .filter(
-              (item: any) => {
-                const sameDates =
-                  normalizeDate(
-                    item.checkIn
-                  ) ===
-                    normalizedCheckIn &&
-                  normalizeDate(
-                    item.checkOut
-                  ) ===
-                    normalizedCheckOut;
-
-                if (
-                  !sameDates
-                ) {
-                  return false;
-                }
-
-                const itemPhone =
-                  normalizePhone(
-                    item.phone ||
-                      ""
-                  );
-
-                /* Phone match */
-
-                if (
-                  normalizedPhone &&
-                  itemPhone
-                ) {
-                  return (
-                    itemPhone ===
-                    normalizedPhone
-                  );
-                }
-
-                /* Customer ID fallback */
-
-                if (
-                  finalCustomerId &&
-                  item.customerId
-                ) {
-                  return (
-                    item.customerId ===
-                    finalCustomerId
-                  );
-                }
-
-                /* Customer name fallback */
-
-                const itemName =
-                  String(
-                    item.customerName ||
-                      ""
-                  )
-                    .trim()
-                    .replace(
-                      /\s+/g,
-                      " "
-                    )
-                    .toLowerCase();
-
-                const currentName =
-                  customerName
-                    .trim()
-                    .replace(
-                      /\s+/g,
-                      " "
-                    )
-                    .toLowerCase();
-
-                return (
-                  itemName !== "" &&
-                  currentName !== "" &&
-                  itemName ===
-                    currentName
-                );
-              }
-            );
-
-        /* ==========================================
-           REQUESTED VILLAS
-        ========================================== */
 
         /* ==========================================
            CUSTOMER

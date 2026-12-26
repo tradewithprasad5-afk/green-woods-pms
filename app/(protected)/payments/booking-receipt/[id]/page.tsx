@@ -435,72 +435,9 @@ Green Woods Team`;
                   Green Woods
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
-                  {/* Phone */}
-
-                  <div data-receipt-block className="rounded-2xl bg-slate-50 p-5 sm:p-6 text-center shadow-sm">
-
-                    <div className="mx-auto mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-blue-600 text-3xl text-white">
-                      📞
-                    </div>
-
-                    <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                      Contact
-                    </p>
-
-                    <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      [Green Woods contact number]
-                    </p>
-
-                    <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      
-                    </p>
-
-                  </div>
-
-                  {/* Email */}
-
-                  <div data-receipt-block className="rounded-2xl bg-slate-50 p-5 sm:p-6 text-center shadow-sm">
-
-                    <div className="mx-auto mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-green-600 text-3xl text-white">
-                      ✉️
-                    </div>
-
-                    <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                      Email
-                    </p>
-
-                    <p className="break-words text-base sm:text-lg font-medium text-slate-800">
-                      [Green Woods email]
-                    </p>
-
-                  </div>
-
-                  {/* Website */}
-
-                  <div data-receipt-block className="rounded-2xl bg-slate-50 p-5 sm:p-6 text-center shadow-sm">
-
-                    <div className="mx-auto mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-purple-600 text-3xl text-white">
-                      🌐
-                    </div>
-
-                    <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                      Website
-                    </p>
-
-                    <a
-                      href="https://green-woods-pms-rvms.vercel.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-base sm:text-lg font-semibold text-blue-600 hover:underline"
-                    >
-                      green-woods-pms-rvms.vercel.app
-                    </a>
-
-                  </div>
-
-                </div>
+                <p className="text-center text-slate-600">
+                  Thank you for choosing Green Woods. We look forward to welcoming you.
+                </p>
 
                 <div data-receipt-block className="mt-12 rounded-2xl bg-blue-50 p-5 sm:p-6">
 

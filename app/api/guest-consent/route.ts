@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
+import { timingSafeEqual } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function tokenMatches(expected: unknown, provided: unknown): boolean {
+  const a = Buffer.from(String(expected || ""));
+  const b = Buffer.from(String(provided || ""));
+  return a.length >= 32 && a.length === b.length && timingSafeEqual(a, b);
+}
 
 function normalizeVilla(value: unknown): string[] {
   const villa = String(value || "");
@@ -23,10 +30,12 @@ export async function GET(request: NextRequest) {
   try {
     const adminDb = getAdminDb();
     const bookingNumber = request.nextUrl.searchParams.get("bookingNumber")?.trim();
-    if (!bookingNumber || bookingNumber.length > 40) return NextResponse.json({ error: "Invalid booking number" }, { status: 400 });
+    const token = request.nextUrl.searchParams.get("token") || "";
+    if (!bookingNumber || bookingNumber.length > 40 || token.length > 128) return NextResponse.json({ error: "Invalid consent link" }, { status: 400 });
     const snapshot = await adminDb.collection("bookings").where("bookingNumber", "==", bookingNumber).limit(1).get();
     if (snapshot.empty) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     const primary = publicBooking(snapshot.docs[0]);
+    if (!tokenMatches(snapshot.docs[0].data().consentToken, token)) return NextResponse.json({ error: "This consent link is invalid or expired. Please request a new link from Green Woods." }, { status: 403 });
     if (primary.status === "Cancelled") return NextResponse.json({ error: "This booking has been cancelled" }, { status: 410 });
     let source = [primary];
     if (primary.bookingGroupId) {
@@ -53,17 +62,19 @@ export async function POST(request: NextRequest) {
     const adminDb = getAdminDb();
     const body = await request.json();
     const bookingNumber = String(body.bookingNumber || "").trim();
+    const token = String(body.token || "");
     const guestName = String(body.guestName || "").trim();
     const signature = String(body.signature || "").trim();
     const phone = String(body.phone || "").trim();
     const email = String(body.email || "").trim();
-    if (!bookingNumber || !guestName || !signature) return NextResponse.json({ error: "Booking, guest name and signature are required" }, { status: 400 });
+    if (!bookingNumber || !guestName || !signature || token.length > 128) return NextResponse.json({ error: "Booking, guest name, signature and valid consent link are required" }, { status: 400 });
     if (guestName.length > 120 || signature.length > 120 || phone.length > 30 || email.length > 160) return NextResponse.json({ error: "One or more fields are too long" }, { status: 400 });
     const accepted = ["houseRules", "poolRules", "damageRules", "zeroTolerance", "liabilityWaiver", "guestDeclaration"];
     if (accepted.some((key) => body[key] !== true)) return NextResponse.json({ error: "All consent sections must be accepted" }, { status: 400 });
     const snapshot = await adminDb.collection("bookings").where("bookingNumber", "==", bookingNumber).limit(1).get();
     if (snapshot.empty) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     const primary = publicBooking(snapshot.docs[0]);
+    if (!tokenMatches(snapshot.docs[0].data().consentToken, token)) return NextResponse.json({ error: "This consent link is invalid or expired. Please request a new link from Green Woods." }, { status: 403 });
     if (primary.status === "Cancelled") return NextResponse.json({ error: "Booking is cancelled" }, { status: 410 });
     let sourceDocs = [snapshot.docs[0]];
     if (primary.bookingGroupId) sourceDocs = (await adminDb.collection("bookings").where("bookingGroupId", "==", primary.bookingGroupId).get()).docs;

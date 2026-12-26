@@ -1493,9 +1493,11 @@ export default function BookingsPage() {
         error
       );
 
-      alert(
-        "Unable to save booking."
-      );
+      const firebaseError = error as { code?: string; message?: string };
+      const detail = firebaseError?.code
+        ? `${firebaseError.code}: ${firebaseError.message || "Database request failed"}`
+        : firebaseError?.message || "Unknown error";
+      alert(`Unable to save booking. ${detail}`);
     }
   }
 

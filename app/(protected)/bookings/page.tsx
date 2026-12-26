@@ -1531,8 +1531,13 @@ export default function BookingsPage() {
             item.villa === "Mountain Villa" || item.villa === "Rain Heaven"
         );
 
+      const infinityBooking =
+        effectiveSourceBookings.find(
+          (item) => item.villa === "Infinity Villa"
+        );
+
       setVilla(
-        "Both Villas"
+        effectiveSourceBookings.some((item) => item.villa === "Infinity Villa") ? "All Villas" : "Both Villas"
       );
 
       setRainParadiseAmount(
@@ -1551,6 +1556,10 @@ export default function BookingsPage() {
                 0
             )
           : "0"
+      );
+
+      setInfinityVillaAmount(
+        infinityBooking ? String(infinityBooking.totalAmount ?? 0) : "0"
       );
 
       const combinedTotal =
@@ -1631,6 +1640,7 @@ export default function BookingsPage() {
         setRainParadiseAmount("");
 
         setRainHeavenAmount("");
+        setInfinityVillaAmount("");
       }
 
       setTotalAmount(

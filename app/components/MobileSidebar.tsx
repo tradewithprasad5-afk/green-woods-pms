@@ -65,7 +65,7 @@ async function handleLogout() {
 
             <div>
               <h1 className="text-lg font-bold text-white">
-                Rain Villa PMS
+                Green Woods PMS
               </h1>
 
               <p className="text-xs text-slate-400">
@@ -122,11 +122,11 @@ async function handleLogout() {
         <div className="border-t border-slate-800 p-4">
           <div className="rounded-2xl bg-slate-900 p-4">
             <p className="font-semibold text-white">
-              Admin
+              {auth.currentUser?.displayName || (auth.currentUser?.email === "vicharetejas9@gmail.com" ? "Admin" : "PMS User")}
             </p>
 
             <p className="text-sm text-slate-400">
-              Property Manager
+              {auth.currentUser?.email === "vicharetejas9@gmail.com" ? "Property Manager" : "Green Woods Staff"}
             </p>
 
             <button

@@ -18,6 +18,8 @@ import {
 interface Booking {
   id: string;
   bookingNumber?: string;
+  bookingGroupId?: string;
+  status?: string;
   customerName: string;
   villa: string;
   checkIn: string;
@@ -133,6 +135,8 @@ export default function ReportsPage() {
     const now = new Date();
 
     return bookings.filter((booking) => {
+      if (booking.status === "Cancelled") return false;
+      if (!booking.checkIn) return false;
       const date = new Date(booking.checkIn);
 
       switch (period) {
@@ -214,23 +218,10 @@ export default function ReportsPage() {
     [filteredBookings]
   );
 
-  const totalBookings = useMemo(() => {
-    let total = 0;
-
-    filteredBookings.forEach((booking) => {
-      if (!booking.checkIn || !booking.checkOut) return;
-
-      let current = new Date(booking.checkIn);
-      const checkOut = new Date(booking.checkOut);
-
-      while (current < checkOut) {
-        total++;
-        current.setDate(current.getDate() + 1);
-      }
-    });
-
-    return total;
-  }, [filteredBookings]);
+  const totalBookings = useMemo(
+    () => new Set(filteredBookings.map((booking) => booking.bookingGroupId || booking.id)).size,
+    [filteredBookings]
+  );
 
   const monthlyBookings = useMemo(() => {
     const stats: Record<string, number> = {};

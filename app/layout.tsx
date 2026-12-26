@@ -17,6 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Green Woods PMS",
+  manifest: "/manifest.webmanifest",
   description: "Green Woods Villa Stays — booking and guest information.",
   openGraph: {
     title: "Green Woods Villa Stays",

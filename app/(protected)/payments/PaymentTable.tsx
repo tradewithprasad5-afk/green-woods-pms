@@ -57,16 +57,20 @@ function normalizePhone(value?: string) {
 }
 
 function getStayGroupKey(booking: Booking) {
-  // Always group by the actual guest + stay dates.
-  // bookingGroupId is only metadata and must not cause a separate row.
-  const phone = normalizePhone(booking.phone);
-  const guestKey = phone
-    ? `phone:${phone}`
-    : `customer:${booking.customerId || booking.customerName.trim().toLowerCase()}`;
+  // Only records explicitly linked by bookingGroupId are grouped for new stays.
+  // Separate individual bookings for the same guest and dates must remain separate.
+  if (booking.bookingGroupId) return `group:${booking.bookingGroupId}`;
 
-  return `${guestKey}|${normalizeDate(booking.checkIn)}|${normalizeDate(
-    booking.checkOut
-  )}`;
+  // Legacy combined records may predate bookingGroupId.
+  if (booking.villa === "Both Villas" || booking.villa === "All Villas" || booking.villa.includes(" + ")) {
+    const phone = normalizePhone(booking.phone);
+    const guestKey = phone
+      ? `phone:${phone}`
+      : `customer:${booking.customerId || booking.customerName.trim().toLowerCase()}`;
+    return `legacy-stay:${guestKey}|${normalizeDate(booking.checkIn)}|${normalizeDate(booking.checkOut)}`;
+  }
+
+  return `booking:${booking.id}`;
 }
 
 /*

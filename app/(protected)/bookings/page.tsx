@@ -2226,6 +2226,7 @@ The Green Woods Team`;
       "Email",
       "Address",
       "Villa",
+      "Booking Channel",
       "Check In",
       "Check Out",
       "Guests",
@@ -2260,6 +2261,7 @@ The Green Woods Team`;
               "",
             booking.villa ||
               "",
+            booking.bookingSource || "Phone Call",
             booking.checkIn ||
               "",
             booking.checkOut ||

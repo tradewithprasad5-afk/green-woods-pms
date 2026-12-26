@@ -105,6 +105,8 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
         setBooking(result.booking);
         setCustomer(result.customer || {});
         setGuestName(result.booking.customerName || "");
+        setAdults(Math.max(1, Number(result.booking.adults) || 1));
+        setChildren(Math.max(0, Number(result.booking.children) || 0));
       } catch (error) {
         console.error("Failed to load booking for consent:", error);
         alert(error instanceof Error ? error.message : "Unable to load the booking. Please try again.");
@@ -430,7 +432,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
                   type="number"
                   min={1}
                   value={adults}
-                  onChange={(e) => setAdults(Number(e.target.value))}
+                  onChange={(e) => setAdults(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
                   className="w-full rounded-lg border p-3"
                 />
 
@@ -446,7 +448,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
                   type="number"
                   min={0}
                   value={children}
-                  onChange={(e) => setChildren(Number(e.target.value))}
+                  onChange={(e) => setChildren(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
                   className="w-full rounded-lg border p-3"
                 />
 

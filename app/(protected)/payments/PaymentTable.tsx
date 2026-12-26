@@ -199,9 +199,7 @@ ${receiptUrl}
 Booking No: ${booking.bookingNumber}
 
 Regards,
-Green Woods
-[Green Woods contact number]
-green-woods-pms-rvms.vercel.app`;
+Green Woods Team`;
 
     window.open(
       `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,
@@ -239,9 +237,7 @@ Your bookings are:
 ${receiptLinks}
 
 Regards,
-Green Woods
-[Green Woods contact number]
-green-woods-pms-rvms.vercel.app`;
+Green Woods Team`;
 
     window.open(
       `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,

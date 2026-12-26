@@ -21,6 +21,7 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  writeBatch,
 } from "firebase/firestore";
 
 import { db } from "../../lib/firebase";
@@ -985,8 +986,9 @@ export default function BookingsPage() {
             uniqueSourceBookings.find((item) => item.bookingGroupId)?.bookingGroupId ||
             createBookingGroupId();
 
+          const batch = writeBatch(db);
           let allocatedAdvance = 0;
-          await Promise.all(selectedVillaNames.map(async (villaName, index) => {
+          selectedVillaNames.forEach((villaName, index) => {
             const amount = amountByVilla[villaName] || 0;
             const villaAdvance = index === selectedVillaNames.length - 1
               ? finalAdvancePaid - allocatedAdvance
@@ -996,7 +998,7 @@ export default function BookingsPage() {
             allocatedAdvance += villaAdvance;
 
             const source = sourceByVilla[index]!;
-            await updateDoc(doc(db, "bookings", source.id), {
+            batch.update(doc(db, "bookings", source.id), {
               customerId: finalCustomerId,
               customerName: customerName.trim(),
               phone: normalizePhone(phone),
@@ -1010,7 +1012,8 @@ export default function BookingsPage() {
               status,
               bookingGroupId: repairGroupId,
             });
-          }));
+          });
+          await batch.commit();
         }
 
         /* ==========================================
@@ -1362,9 +1365,10 @@ export default function BookingsPage() {
             thirdBookingNumber,
           ];
 
+          const batch = writeBatch(db);
           let allocatedAdvance = 0;
 
-          await Promise.all(requestedNames.map(async (villaName, index) => {
+          requestedNames.forEach((villaName, index) => {
             const villaAdvance = index === requestedNames.length - 1
               ? finalAdvancePaid - allocatedAdvance
               : finalTotalAmount > 0
@@ -1373,7 +1377,7 @@ export default function BookingsPage() {
 
             allocatedAdvance += villaAdvance;
 
-            await addDoc(collection(db, "bookings"), {
+            batch.set(doc(collection(db, "bookings")), {
               bookingNumber: bookingNumbers[index],
               bookingGroupId,
               customerId: finalCustomerId,
@@ -1389,7 +1393,8 @@ export default function BookingsPage() {
               status,
               consentStatus: "Pending",
             });
-          }));
+          });
+          await batch.commit();
         }
 
         /* ==========================================

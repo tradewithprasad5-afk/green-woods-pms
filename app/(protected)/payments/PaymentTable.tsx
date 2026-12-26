@@ -193,7 +193,7 @@ export default function PaymentTable({
 
     const message = `Dear Guest,
 
-Thank you for choosing Rain Villa.
+Thank you for choosing Green Woods 🌿
 
 View your booking receipt:
 
@@ -202,9 +202,9 @@ ${receiptUrl}
 Booking No: ${booking.bookingNumber}
 
 Regards,
-Rain Villa
-9527249988
-www.rainvilla.in`;
+Green Woods
+[Green Woods contact number]
+green-woods-pms-rvms.vercel.app`;
 
     window.open(
       `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,
@@ -235,16 +235,16 @@ www.rainvilla.in`;
 
     const message = `Dear Guest,
 
-Thank you for choosing Rain Villa.
+Thank you for choosing Green Woods 🌿
 
 Your bookings are:
 
 ${receiptLinks}
 
 Regards,
-Rain Villa
-9527249988
-www.rainvilla.in`;
+Green Woods
+[Green Woods contact number]
+green-woods-pms-rvms.vercel.app`;
 
     window.open(
       `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,

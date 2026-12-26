@@ -19,7 +19,7 @@ export default function StatsCards({ totalBookings, totalRevenue, advanceReceive
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
       {cards.map((card) => {
         const Icon = card.icon;
         return <div key={card.title} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5">
@@ -33,7 +33,7 @@ export default function StatsCards({ totalBookings, totalRevenue, advanceReceive
           </div>
         </div>;
       })}
-      <div className="col-span-2 flex flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg lg:col-span-1 sm:p-5">
+      <div className="col-span-2 flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg lg:col-span-2 xl:col-span-2 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">Today&apos;s Occupancy</p>

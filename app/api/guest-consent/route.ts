@@ -77,14 +77,14 @@ export async function POST(request: NextRequest) {
       consentId, bookingGroupId: primary.bookingGroupId, bookingNumber: bookingNumbers[0], bookingNumbers,
       customerName: guestName, villa: villas.join(" + "), villas, checkIn: primary.checkIn, checkOut: primary.checkOut,
       sourceBookingIds: source.map((item) => item.id), phone, email,
-      adults: Math.max(1, Math.min(100, Number(body.adults) || 1)), children: Math.max(0, Math.min(100, Number(body.children) || 0)), guests: Math.max(1, Math.min(200, (Number(body.adults) || 1) + (Number(body.children) || 0))), guests: Math.max(1, Math.min(200, (Number(body.adults) || 1) + (Number(body.children) || 0))),
+      adults: Math.max(1, Math.min(100, Number(body.adults) || 1)), children: Math.max(0, Math.min(100, Number(body.children) || 0)), guests: Math.max(1, Math.min(200, (Number(body.adults) || 1) + (Number(body.children) || 0))),
       vehicleNumber: String(body.vehicleNumber || "").slice(0, 30), emergencyContact: String(body.emergencyContact || "").slice(0, 30), signature,
       houseRules: true, poolRules: true, damageRules: true, zeroTolerance: true, liabilityWaiver: true, guestDeclaration: true,
       createdAt: FieldValue.serverTimestamp(),
     });
     for (const doc of sourceDocs) batch.update(doc.ref, {
       consentStatus: "Completed", customerName: guestName, phone,
-      adults: Math.max(1, Math.min(100, Number(body.adults) || 1)), children: Math.max(0, Math.min(100, Number(body.children) || 0)),
+      adults: Math.max(1, Math.min(100, Number(body.adults) || 1)), children: Math.max(0, Math.min(100, Number(body.children) || 0)), guests: Math.max(1, Math.min(200, (Number(body.adults) || 1) + (Number(body.children) || 0))),
       vehicleNumber: String(body.vehicleNumber || "").slice(0, 30), emergencyContact: String(body.emergencyContact || "").slice(0, 30),
       consentId, consentSubmittedAt: FieldValue.serverTimestamp(),
     });

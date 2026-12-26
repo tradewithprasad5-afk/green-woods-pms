@@ -310,6 +310,9 @@ export default function BookingsPage() {
   const [status, setStatus] =
     useState("Confirmed");
 
+  const [bookingSource, setBookingSource] =
+    useState("Phone Call");
+
   /* ==========================================
      Both Villas Total
   ========================================== */
@@ -418,6 +421,7 @@ export default function BookingsPage() {
     setBalanceAmount(0);
 
     setStatus("Confirmed");
+    setBookingSource("Phone Call");
   }
 
   /* ==========================================
@@ -1403,6 +1407,7 @@ export default function BookingsPage() {
               advancePaid: villaAdvance,
               balanceAmount: requestedAmounts[index] - villaAdvance,
               status,
+              bookingSource,
               consentStatus: "Pending",
             });
           });
@@ -1454,6 +1459,7 @@ export default function BookingsPage() {
                 finalBalanceAmount,
 
               status,
+              bookingSource,
 
               consentStatus:
                 "Pending",
@@ -1755,6 +1761,8 @@ export default function BookingsPage() {
     setStatus(
       editableBooking.status
     );
+
+    setBookingSource((editableBooking as Booking & { bookingSource?: string }).bookingSource || "Phone Call");
 
     /* ==========================================
        CUSTOMER DETAILS
@@ -2441,6 +2449,7 @@ The Green Woods Team`;
         }
 
         status={status}
+        bookingSource={bookingSource}
 
         setCustomerName={handleCustomerNameChange}
 
@@ -2491,6 +2500,7 @@ The Green Woods Team`;
         }
 
         setStatus={setStatus}
+        setBookingSource={setBookingSource}
 
         onSave={saveBooking}
 

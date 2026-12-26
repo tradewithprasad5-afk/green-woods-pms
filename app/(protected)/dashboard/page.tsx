@@ -148,7 +148,13 @@ const CHECK_OUT_HOUR = 11;
       name,
       occupied: data.some((booking) =>
         booking.status === "Confirmed" &&
-        (booking.villa === name || booking.villa === "All Villas" || booking.villa === "Both Villas") &&
+        (
+          booking.villa === name ||
+          booking.villa === "All Villas" ||
+          booking.villa === "Both Villas" ||
+          (booking.villa === "Rain Paradise" && name === "Green Wood Villa") ||
+          (booking.villa === "Rain Heaven" && name === "Mountain Villa")
+        ) &&
         booking.checkIn <= today &&
         (booking.checkOut > today || (booking.checkOut === today && currentHour < CHECK_OUT_HOUR))
       ),

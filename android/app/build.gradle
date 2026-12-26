@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.rainvilla.pms"
+    namespace = "com.greenwoods.pms"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.rainvilla.pms"

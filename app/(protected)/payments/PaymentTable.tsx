@@ -115,28 +115,25 @@ function groupBookings(bookings: Booking[]): CombinedBooking[] {
      * The original Firestore/source bookings are NOT changed here.
      */
     const displayVillas = new Set<string>();
+    const villaOrder = ["Green Wood Villa", "Mountain Villa", "Infinity Villa"];
 
     sourceBookings.forEach((booking) => {
       if (booking.villa === "Both Villas") {
-        displayVillas.add("Rain Paradise");
-        displayVillas.add("Rain Heaven");
-      } else if (booking.villa) {
+        displayVillas.add("Green Wood Villa");
+        displayVillas.add("Mountain Villa");
+      } else if (booking.villa === "All Villas") {
+        villaOrder.forEach((villa) => displayVillas.add(villa));
+      } else if (booking.villa === "Rain Paradise") {
+        displayVillas.add("Green Wood Villa");
+      } else if (booking.villa === "Rain Heaven") {
+        displayVillas.add("Mountain Villa");
+      } else if (villaOrder.includes(booking.villa)) {
         displayVillas.add(booking.villa);
       }
     });
 
-    const villas = [
-      "Rain Paradise",
-      "Rain Heaven",
-    ].filter((villa) =>
-      displayVillas.has(villa)
-    );
-
-    const displayVillaName =
-      villas.length === 2
-        ? "Rain Paradise + Rain Heaven"
-        : villas.join(" + ") ||
-          first.villa;
+    const villas = villaOrder.filter((villa) => displayVillas.has(villa));
+    const displayVillaName = villas.join(" + ") || first.villa;
 
     const bookingNumbers = Array.from(
       new Set(

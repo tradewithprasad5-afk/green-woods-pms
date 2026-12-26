@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
+import { auth } from "../lib/firebase";
 import { useSearch } from "../context/SearchContext";
 import SearchDropdown from "./SearchDropdown";
 interface NavbarProps {
@@ -121,17 +122,17 @@ const pageTitle = useMemo(() => {
         <div className="flex items-center gap-3">
 
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 font-semibold text-white">
-            A
+            {(auth.currentUser?.displayName || "A").slice(0, 1).toUpperCase()}
           </div>
 
           <div className="hidden sm:block">
 
             <p className="font-semibold text-slate-800">
-              Admin
+              {auth.currentUser?.displayName || (auth.currentUser?.email === "vicharetejas9@gmail.com" ? "Admin" : "PMS User")}
             </p>
 
             <p className="text-xs text-slate-500">
-              Property Manager
+              {auth.currentUser?.email === "vicharetejas9@gmail.com" ? "Property Manager" : "Green Woods Staff"}
             </p>
 
           </div>

@@ -35,10 +35,14 @@ export async function POST(request: NextRequest) {
     if (existing.exists) return NextResponse.json({ error: "That User ID is already in use." }, { status: 409 });
     const created = await adminAuth.createUser({ email, password, displayName, disabled: false });
     try {
-      await getAdminDb().collection("pmsUsers").doc(userId).set({
+      const profile = {
         uid: created.uid, userId, displayName, email, role: "staff", active: true,
         createdAt: new Date().toISOString(),
-      });
+      };
+      const batch = getAdminDb().batch();
+      batch.set(getAdminDb().collection("pmsUsers").doc(userId), profile);
+      batch.set(getAdminDb().collection("pmsUserProfiles").doc(created.uid), { userId, displayName, role: "staff", active: true });
+      await batch.commit();
     } catch (error) {
       await adminAuth.deleteUser(created.uid);
       throw error;

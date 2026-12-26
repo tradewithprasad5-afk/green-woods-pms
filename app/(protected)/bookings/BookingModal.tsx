@@ -202,7 +202,6 @@ export default function BookingModal({
 
                 {(!editingId || allowBothVillas) && (
                   <>
-                    <option>Both Villas</option>
                     <option>All Villas</option>
                   </>
                 )}

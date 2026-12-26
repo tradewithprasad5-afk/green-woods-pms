@@ -580,7 +580,7 @@ export default function AdminConsentPage() {
       );
 
       pdf.text(
-        "The Rain Villa — Guest Consent Record",
+        "Green Woods — Guest Consent Record",
         margin,
         y + 5
       );
@@ -649,7 +649,7 @@ export default function AdminConsentPage() {
       });
 
       await Share.share({
-        title: `Rain Villa Consent - ${
+        title: `Green Woods Consent - ${
           consent.bookingNumber || bookingNumber
         }`,
         text: `Guest Consent Form - ${
@@ -908,7 +908,7 @@ export default function AdminConsentPage() {
             </section>
 
             <footer className="border-t pt-6 text-sm text-gray-500">
-              <p>The Rain Villa — Guest Consent Record</p>
+              <p>Green Woods — Guest Consent Record</p>
               <p className="mt-1">
                 Booking: {(consent.bookingNumbers || [consent.bookingNumber || bookingNumber]).join(" + ")}
               </p>

@@ -1,20 +1,18 @@
 "use client";
 
-import { CalendarDays, IndianRupee, Wallet, Hotel, Users } from "lucide-react";
+import { CalendarDays, IndianRupee, Wallet, Hotel } from "lucide-react";
 
 interface Props {
   totalBookings: number;
-  totalGuests: number;
   totalRevenue: number;
   advanceReceived: number;
   pendingBalance: number;
   villaOccupancy: Array<{ name: string; occupied: boolean }>;
 }
 
-export default function StatsCards({ totalBookings, totalGuests, totalRevenue, advanceReceived, pendingBalance, villaOccupancy }: Props) {
+export default function StatsCards({ totalBookings, totalRevenue, advanceReceived, pendingBalance, villaOccupancy }: Props) {
   const cards = [
     { title: "Bookings", value: totalBookings.toString(), subtitle: "Total reservations", icon: CalendarDays, iconBg: "bg-blue-100", iconColor: "text-blue-600" },
-    { title: "Guests", value: totalGuests.toString(), subtitle: "Adults + children", icon: Users, iconBg: "bg-violet-100", iconColor: "text-violet-600" },
     { title: "Revenue", value: `₹${totalRevenue.toLocaleString("en-IN")}`, subtitle: "Total earnings", icon: IndianRupee, iconBg: "bg-green-100", iconColor: "text-green-600" },
     { title: "Advance", value: `₹${advanceReceived.toLocaleString("en-IN")}`, subtitle: "Received payments", icon: Wallet, iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
     { title: "Pending", value: `₹${pendingBalance.toLocaleString("en-IN")}`, subtitle: "Balance due", icon: Wallet, iconBg: "bg-orange-100", iconColor: "text-orange-600" },

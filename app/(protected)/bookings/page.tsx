@@ -1363,141 +1363,63 @@ export default function BookingsPage() {
             secondBookingSerial
           ).padStart(4, "0")}`;
 
+        let thirdBookingSerial = secondBookingSerial + 1;
+        while (usedBookingNumbers.has(thirdBookingSerial)) {
+          thirdBookingSerial += 1;
+        }
+        const thirdBookingNumber =
+          `GW-${String(thirdBookingSerial).padStart(4, "0")}`;
+
         const bookingGroupId =
           createBookingGroupId();
 
         /* ==========================================
-           BOTH VILLAS
+           COMBINED TWO- OR THREE-VILLA BOOKING
         ========================================== */
 
-        if (
-          villa ===
-          "Both Villas"
-        ) {
-          const combinedTotal =
-            finalTotalAmount;
+        if (villa === "Both Villas" || villa === "All Villas") {
+          const requestedAmounts = villa === "All Villas"
+            ? [paradiseAmount, heavenAmount, infinityAmount]
+            : [paradiseAmount, heavenAmount];
 
-          const combinedAdvance =
-            finalAdvancePaid;
+          const requestedNames = villa === "All Villas"
+            ? GREEN_WOODS_VILLAS
+            : GREEN_WOODS_VILLAS.slice(0, 2);
 
-          /* ==========================================
-             PROPORTIONAL ADVANCE SPLIT
-          ========================================== */
+          const bookingNumbers = [
+            firstBookingNumber,
+            secondBookingNumber,
+            thirdBookingNumber,
+          ];
 
-          const paradiseAdvance =
-            combinedTotal > 0
-              ? Math.round(
-                  (combinedAdvance *
-                    paradiseAmount) /
-                    combinedTotal
-                )
-              : 0;
+          let allocatedAdvance = 0;
 
-          const heavenAdvance =
-            combinedAdvance -
-            paradiseAdvance;
+          await Promise.all(requestedNames.map(async (villaName, index) => {
+            const villaAdvance = index === requestedNames.length - 1
+              ? finalAdvancePaid - allocatedAdvance
+              : finalTotalAmount > 0
+                ? Math.round((finalAdvancePaid * requestedAmounts[index]) / finalTotalAmount)
+                : 0;
 
-          /* ==========================================
-             CREATE BOTH SOURCE DOCUMENTS
-          ========================================== */
+            allocatedAdvance += villaAdvance;
 
-          await Promise.all([
-            addDoc(
-              collection(
-                db,
-                "bookings"
-              ),
-              {
-                bookingNumber:
-                  firstBookingNumber,
-
-                bookingGroupId,
-
-                customerId:
-                  finalCustomerId,
-
-                customerName:
-                  customerName.trim(),
-
-                phone:
-                  normalizePhone(
-                    phone
-                  ),
-
-                villa:
-                  "Rain Paradise",
-
-                checkIn,
-
-                checkOut,
-
-                guests,
-
-                totalAmount:
-                  paradiseAmount,
-
-                advancePaid:
-                  paradiseAdvance,
-
-                balanceAmount:
-                  paradiseAmount -
-                  paradiseAdvance,
-
-                status,
-
-                consentStatus:
-                  "Pending",
-              }
-            ),
-
-            addDoc(
-              collection(
-                db,
-                "bookings"
-              ),
-              {
-                bookingNumber:
-                  secondBookingNumber,
-
-                bookingGroupId,
-
-                customerId:
-                  finalCustomerId,
-
-                customerName:
-                  customerName.trim(),
-
-                phone:
-                  normalizePhone(
-                    phone
-                  ),
-
-                villa:
-                  "Rain Heaven",
-
-                checkIn,
-
-                checkOut,
-
-                guests,
-
-                totalAmount:
-                  heavenAmount,
-
-                advancePaid:
-                  heavenAdvance,
-
-                balanceAmount:
-                  heavenAmount -
-                  heavenAdvance,
-
-                status,
-
-                consentStatus:
-                  "Pending",
-              }
-            ),
-          ]);
+            await addDoc(collection(db, "bookings"), {
+              bookingNumber: bookingNumbers[index],
+              bookingGroupId,
+              customerId: finalCustomerId,
+              customerName: customerName.trim(),
+              phone: normalizePhone(phone),
+              villa: villaName,
+              checkIn,
+              checkOut,
+              guests,
+              totalAmount: requestedAmounts[index],
+              advancePaid: villaAdvance,
+              balanceAmount: requestedAmounts[index] - villaAdvance,
+              status,
+              consentStatus: "Pending",
+            });
+          }));
         }
 
         /* ==========================================

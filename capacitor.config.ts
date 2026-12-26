@@ -1,11 +1,11 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.rainvilla.pms",
-  appName: "Rain Villa PMS",
+  appId: "com.greenwoods.pms",
+  appName: "Green Woods PMS",
   webDir: "public",
   server: {
-    url: "https://rain-villas-pms-2t1k.vercel.app",
+    url: "https://green-woods-pms.vercel.app",
     cleartext: false,
   },
 };

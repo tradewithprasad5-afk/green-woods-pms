@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const VILLAS = [
   { name: "Green Wood Villa", floor: "Ground Floor" },
   { name: "Mountain Villa", floor: "First Floor" },
-  { name: "Infinity Villa", floor: "Top Floor" },
+  { name: "Infinity Villa", floor: "Not specified" },
 ];
 
 function villasForBooking(value: unknown): string[] {

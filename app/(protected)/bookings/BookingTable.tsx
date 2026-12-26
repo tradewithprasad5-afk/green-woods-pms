@@ -278,52 +278,35 @@ function groupBookings(
         );
 
       /*
-       * Display-only villa name.
-       *
-       * "Both Villas" is a form/edit value, not a physical villa.
-       * For the booking card, always show the real villa names.
-       *
-       * Examples:
-       *   Rain Paradise + Rain Heaven
-       *   Both Villas -> Rain Paradise + Rain Heaven
-       *
-       * The original Firestore/source bookings are NOT changed here.
+       * Display all physical Green Woods villas represented by this
+       * grouped stay, including legacy Rain Villa source labels.
        */
-      const displayVillas =
-        new Set<string>();
+      const displayVillas = new Set<string>();
 
-      sourceBookings.forEach(
-        (booking) => {
-          if (
-            booking.villa ===
-            "Both Villas"
-          ) {
-            displayVillas.add(
-              "Rain Paradise"
-            );
-            displayVillas.add(
-              "Rain Heaven"
-            );
-          } else if (booking.villa) {
-            displayVillas.add(
-              booking.villa
-            );
-          }
+      sourceBookings.forEach((booking) => {
+        if (booking.villa === "Both Villas") {
+          displayVillas.add("Green Wood Villa");
+          displayVillas.add("Mountain Villa");
+        } else if (booking.villa === "All Villas") {
+          displayVillas.add("Green Wood Villa");
+          displayVillas.add("Mountain Villa");
+          displayVillas.add("Infinity Villa");
+        } else if (booking.villa === "Rain Paradise") {
+          displayVillas.add("Green Wood Villa");
+        } else if (booking.villa === "Rain Heaven") {
+          displayVillas.add("Mountain Villa");
+        } else if (booking.villa) {
+          displayVillas.add(booking.villa);
         }
-      );
+      });
 
       const villas = [
-        "Rain Paradise",
-        "Rain Heaven",
-      ].filter((villa) =>
-        displayVillas.has(villa)
-      );
+        "Green Wood Villa",
+        "Mountain Villa",
+        "Infinity Villa",
+      ].filter((villa) => displayVillas.has(villa));
 
-      const displayVillaName =
-        villas.length === 2
-          ? "Rain Paradise + Rain Heaven"
-          : villas.join(" + ") ||
-            first.villa;
+      const displayVillaName = villas.join(" + ") || first.villa;
 
       const checkIns =
         sourceBookings

@@ -109,7 +109,7 @@ const generatePdf = async () => {
 
 const message = `Dear Guest,
 
-Thank you for choosing Rain Villa.
+Thank you for choosing Green Woods 🌿
 
 View your booking receipt:
 
@@ -118,9 +118,9 @@ ${receiptUrl}
 Booking No: ${booking.bookingNumber}
 
 Regards,
-Rain Villa
-📞 9527249988
-🌐 www.rainvilla.in`;
+Green Woods
+📞 [Green Woods contact number]
+🌐 green-woods-pms-rvms.vercel.app`;
 
   const mobile = (phone || booking.phone || "").replace(/\D/g, "");
 
@@ -172,8 +172,8 @@ Rain Villa
               <div className="rounded-2xl bg-white p-3 shadow-lg">
 
                 <Image
-  src="/logo/rain-villa-logo.jpeg"
-  alt="Rain Villas"
+  src="/green-woods-share.svg"
+  alt="Green Woods"
   width={150}
   height={150}
   priority
@@ -185,7 +185,7 @@ Rain Villa
               <div className="text-white">
 
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide">
-                  Rain Villa
+                  Green Woods
                 </h1>
 
                 <p className="mt-2 text-base sm:text-lg lg:text-xl font-medium">
@@ -409,13 +409,13 @@ Rain Villa
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-800">
-                    Thank You for Choosing Rain Villa
+                    Thank You for Choosing Green Woods
                   </h2>
 
                   <p className="mx-auto mt-6 max-w-3xl text-base sm:text-lg leading-7 sm:leading-9 text-slate-600">
 
                     We sincerely appreciate your reservation and
-                    thank you for choosing Rain Villa for your stay.
+                    thank you for choosing Green Woods for your stay.
 
                     <br />
                     <br />
@@ -434,7 +434,7 @@ Rain Villa
                             <div className="mt-12 border-t border-slate-200 pt-10">
 
                 <h3 className="mb-10 text-center text-3xl font-bold text-blue-700">
-                  Rain Villa
+                  Green Woods
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -452,11 +452,11 @@ Rain Villa
                     </p>
 
                     <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      9527249988
+                      [Green Woods contact number]
                     </p>
 
                     <p className="text-base sm:text-lg font-semibold text-slate-800">
-                      9923506006
+                      
                     </p>
 
                   </div>
@@ -474,7 +474,7 @@ Rain Villa
                     </p>
 
                     <p className="break-words text-base sm:text-lg font-medium text-slate-800">
-                      rainvilla.igatpuri@gmail.com
+                      [Green Woods email]
                     </p>
 
                   </div>
@@ -492,12 +492,12 @@ Rain Villa
                     </p>
 
                     <a
-                      href="https://rainvilla.in"
+                      href="https://green-woods-pms-rvms.vercel.app"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-base sm:text-lg font-semibold text-blue-600 hover:underline"
                     >
-                      www.rainvilla.in
+                      green-woods-pms-rvms.vercel.app
                     </a>
 
                   </div>
@@ -515,7 +515,7 @@ Rain Villa
                       </h4>
 
                       <p className="mt-2 text-slate-600">
-                        Thank you for trusting Rain Villa for your stay.
+                        Thank you for trusting Green Woods for your stay.
                       </p>
 
                     </div>

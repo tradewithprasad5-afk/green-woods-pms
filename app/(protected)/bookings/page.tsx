@@ -81,6 +81,22 @@ function normalizeName(value?: string) {
     .toLowerCase();
 }
 
+const GREEN_WOODS_VILLAS = [
+  "Green Wood Villa",
+  "Mountain Villa",
+  "Infinity Villa",
+];
+
+function villasForBooking(value?: string): string[] {
+  const label = (value || "").trim();
+  if (label === "Both Villas") return GREEN_WOODS_VILLAS.slice(0, 2);
+  if (label === "All Villas") return [...GREEN_WOODS_VILLAS];
+  if (label === "Rain Paradise") return ["Green Wood Villa"];
+  if (label === "Rain Heaven") return ["Mountain Villa"];
+  if (label.includes(" + ")) return label.split(" + ").map((part) => part.trim()).filter(Boolean);
+  return label ? [label] : [];
+}
+
 /*
  * Find every Firestore booking belonging to the same stay.
  * This does NOT merge or delete Firestore documents. It is only
@@ -1141,6 +1157,40 @@ export default function BookingsPage() {
             )
           );
 
+        const requestedVillas =
+          villa === "Both Villas"
+            ? GREEN_WOODS_VILLAS.slice(0, 2)
+            : villa === "All Villas"
+              ? [...GREEN_WOODS_VILLAS]
+              : [villa];
+
+        if (status !== "Cancelled") {
+          const conflictingBooking = bookingSnapshot.docs
+            .map((bookingDoc) => ({
+              id: bookingDoc.id,
+              ...bookingDoc.data(),
+            }))
+            .find((item: any) => {
+              if (item.status === "Cancelled") return false;
+              const existingIn = normalizeDate(item.checkIn);
+              const existingOut = normalizeDate(item.checkOut);
+              if (!existingIn || !existingOut) return false;
+              const datesOverlap =
+                normalizedCheckIn < existingOut &&
+                normalizedCheckOut > existingIn;
+              if (!datesOverlap) return false;
+              const occupiedVillas = villasForBooking(item.villa);
+              return requestedVillas.some((name) => occupiedVillas.includes(name));
+            });
+
+          if (conflictingBooking) {
+            const conflictVilla = villasForBooking(conflictingBooking.villa)
+              .find((name) => requestedVillas.includes(name)) || conflictingBooking.villa;
+            alert(`${conflictVilla} is already reserved for some or all of the selected dates. Please choose different dates or villas.`);
+            return;
+          }
+        }
+
         const normalizedPhone =
           normalizePhone(phone);
 
@@ -1249,39 +1299,6 @@ export default function BookingsPage() {
         /* ==========================================
            REQUESTED VILLAS
         ========================================== */
-
-        const requestedVillas =
-          villa === "Both Villas"
-            ? [
-                "Rain Paradise",
-                "Rain Heaven",
-              ]
-            : [villa];
-
-        /* ==========================================
-           DUPLICATE VILLA CHECK
-        ========================================== */
-
-        const duplicateVilla =
-          requestedVillas.find(
-            (
-              requestedVilla
-            ) =>
-              sameStayBookings.some(
-                (item: any) =>
-                  item.villa ===
-                  requestedVilla
-              )
-          );
-
-        if (
-          duplicateVilla
-        ) {
-          alert(
-            `${duplicateVilla} is already booked for this guest on the selected dates.`
-          );
-          return;
-        }
 
         /* ==========================================
            CUSTOMER
@@ -1405,7 +1422,7 @@ export default function BookingsPage() {
         }
 
         const firstBookingNumber =
-          `RV-${String(
+          `GW-${String(
             nextBookingSerial
           ).padStart(4, "0")}`;
 
@@ -2302,7 +2319,7 @@ export default function BookingsPage() {
 const message =
   `Hello ${editableBooking.customerName},
 
-Welcome to The Rain Villa 🌿
+Welcome to Green Woods 🌿
 
 Please complete your Guest Consent Form before your arrival.
 
@@ -2321,7 +2338,7 @@ Stay: ${new Date(editableBooking.checkIn).toLocaleDateString("en-GB", {
   year: "numeric",
 })}
 
-Please click the link below to complete ONE consent form for your complete stay at The Rain Villa${
+Please click the link below to complete ONE consent form for your complete stay at Green Woods${
   villaLines.length > 1
     ? ", covering both villas booked under this reservation"
     : ""
@@ -2330,7 +2347,7 @@ Please click the link below to complete ONE consent form for your complete stay 
 ${consentLink}
 
 Thank you,
-The Rain Villa Team`;
+The Green Woods Team`;
 
     window.location.href =
       `https://wa.me/91${mobile}?text=${encodeURIComponent(
@@ -2496,7 +2513,7 @@ The Rain Villa Team`;
           "Bookings Export",
 
         text:
-          "Rain Villa PMS Bookings CSV",
+          "Green Woods PMS Bookings CSV",
 
         url: result.uri,
 

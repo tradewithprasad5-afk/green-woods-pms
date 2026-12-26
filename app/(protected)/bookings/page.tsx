@@ -1808,43 +1808,37 @@ export default function BookingsPage() {
      Consent Complete
   ========================================== */
 
-  async function markConsentCompleted(
-    id: string
-  ) {
+  async function markConsentCompleted(id: string) {
     try {
-      await updateDoc(
-        doc(
-          db,
-          "bookings",
-          id
-        ),
-        {
-          consentStatus:
-            "Completed",
-        }
-      );
+      const target = bookings.find((item) => item.id === id);
+      if (!target) {
+        alert("Booking not found.");
+        return;
+      }
 
+      const related = target.bookingGroupId
+        ? bookings.filter((item) => item.bookingGroupId === target.bookingGroupId)
+        : [target];
+
+      const batch = writeBatch(db);
+      related.forEach((item) => {
+        batch.update(doc(db, "bookings", item.id), {
+          consentStatus: "Completed",
+        });
+      });
+      await batch.commit();
+
+      const relatedIds = new Set(related.map((item) => item.id));
       setBookings((prev) =>
-        prev.map(
-          (booking) =>
-            booking.id === id
-              ? {
-                  ...booking,
-                  consentStatus:
-                    "Completed",
-                }
-              : booking
+        prev.map((booking) =>
+          relatedIds.has(booking.id)
+            ? { ...booking, consentStatus: "Completed" }
+            : booking
         )
       );
     } catch (error) {
-      console.error(
-        "Error updating consent:",
-        error
-      );
-
-      alert(
-        "Unable to update consent status."
-      );
+      console.error("Error updating consent:", error);
+      alert("Unable to update consent status.");
     }
   }
 
@@ -1893,18 +1887,11 @@ export default function BookingsPage() {
           ).values()
         );
 
-      await Promise.all(
-        bookingsToDelete.map(
-          (booking) =>
-            deleteDoc(
-              doc(
-                db,
-                "bookings",
-                booking.id
-              )
-            )
-        )
-      );
+      const deleteBatch = writeBatch(db);
+      bookingsToDelete.forEach((booking) => {
+        deleteBatch.delete(doc(db, "bookings", booking.id));
+      });
+      await deleteBatch.commit();
 
       const snapshot =
         await getDocs(

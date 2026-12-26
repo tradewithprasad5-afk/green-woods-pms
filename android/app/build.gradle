@@ -4,7 +4,7 @@ android {
     namespace = "com.greenwoods.pms"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.rainvilla.pms"
+        applicationId "com.greenwoods.pms"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

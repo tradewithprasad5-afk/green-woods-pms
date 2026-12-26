@@ -906,141 +906,61 @@ export default function BookingsPage() {
            COMBINED BOTH VILLAS EDIT
         ========================================== */
 
-        if (
-          isCombinedBooking
-        ) {
-          if (
-            villa !==
-            "Both Villas"
-          ) {
-            alert(
-              "This is a combined Both Villas booking. Please keep Villa as Both Villas while editing."
-            );
+        if (isCombinedBooking) {
+          if (villa !== "Both Villas" && villa !== "All Villas") {
+            alert("This is a combined booking. Keep the same combined villa selection while editing.");
             return;
           }
 
-          const paradiseBooking =
-            uniqueSourceBookings.find(
-              (item) =>
-                (item.villa === "Green Wood Villa" || item.villa === "Rain Paradise")
-            ) ||
-            /* Repair an older accidental
-             * `Both Villas` source record.
-             * It represents the Paradise source
-             * when the other source is Rain Heaven.
-             */
-            uniqueSourceBookings.find(
-              (item) =>
-                item.villa ===
-                "Both Villas"
-            );
-
-          const heavenBooking =
-            uniqueSourceBookings.find(
-              (item) =>
-                (item.villa === "Mountain Villa" || item.villa === "Rain Heaven")
-            );
-
-          if (
-            !paradiseBooking ||
-            !heavenBooking
-          ) {
-            alert(
-              "Both villa booking records could not be found."
-            );
-            return;
-          }
-
-          const paradiseAdvance =
-            finalTotalAmount > 0
-              ? Math.round(
-                  (finalAdvancePaid *
-                    paradiseAmount) /
-                    finalTotalAmount
-                )
-              : 0;
-
-          const heavenAdvance =
-            finalAdvancePaid -
-            paradiseAdvance;
-
-          const repairGroupId =
-            paradiseBooking.bookingGroupId ||
-            heavenBooking.bookingGroupId ||
-            createBookingGroupId();
-
-          const commonData = {
-            customerId:
-              finalCustomerId,
-
-            customerName:
-              customerName.trim(),
-
-            phone:
-              normalizePhone(
-                phone
-              ),
-
-            checkIn,
-
-            checkOut,
-
-            guests,
-
-            status,
-
-            bookingGroupId: repairGroupId,
+          const selectedVillaNames = villa === "All Villas"
+            ? GREEN_WOODS_VILLAS
+            : GREEN_WOODS_VILLAS.slice(0, 2);
+          const amountByVilla: Record<string, number> = {
+            "Green Wood Villa": paradiseAmount,
+            "Mountain Villa": heavenAmount,
+            "Infinity Villa": infinityAmount,
           };
 
-          await Promise.all([
-            updateDoc(
-              doc(
-                db,
-                "bookings",
-                paradiseBooking.id
-              ),
-              {
-                ...commonData,
+          const sourceByVilla = selectedVillaNames.map((name) =>
+            uniqueSourceBookings.find((item) => villasForBooking(item.villa).includes(name))
+          );
 
-                villa:
-                  "Green Wood Villa",
+          if (sourceByVilla.some((item) => !item)) {
+            alert("One or more villa booking records could not be found. The booking was not changed.");
+            return;
+          }
 
-                totalAmount:
-                  paradiseAmount,
+          const repairGroupId =
+            existingBooking.bookingGroupId ||
+            uniqueSourceBookings.find((item) => item.bookingGroupId)?.bookingGroupId ||
+            createBookingGroupId();
 
-                advancePaid:
-                  paradiseAdvance,
+          let allocatedAdvance = 0;
+          await Promise.all(selectedVillaNames.map(async (villaName, index) => {
+            const amount = amountByVilla[villaName] || 0;
+            const villaAdvance = index === selectedVillaNames.length - 1
+              ? finalAdvancePaid - allocatedAdvance
+              : finalTotalAmount > 0
+                ? Math.round((finalAdvancePaid * amount) / finalTotalAmount)
+                : 0;
+            allocatedAdvance += villaAdvance;
 
-                balanceAmount:
-                  paradiseAmount -
-                  paradiseAdvance,
-              }
-            ),
-
-            updateDoc(
-              doc(
-                db,
-                "bookings",
-                heavenBooking.id
-              ),
-              {
-                ...commonData,
-
-                villa:
-                  "Mountain Villa",
-
-                totalAmount:
-                  heavenAmount,
-
-                advancePaid:
-                  heavenAdvance,
-
-                balanceAmount:
-                  heavenAmount -
-                  heavenAdvance,
-              }
-            ),
-          ]);
+            const source = sourceByVilla[index]!;
+            await updateDoc(doc(db, "bookings", source.id), {
+              customerId: finalCustomerId,
+              customerName: customerName.trim(),
+              phone: normalizePhone(phone),
+              villa: villaName,
+              checkIn,
+              checkOut,
+              guests,
+              totalAmount: amount,
+              advancePaid: villaAdvance,
+              balanceAmount: amount - villaAdvance,
+              status,
+              bookingGroupId: repairGroupId,
+            });
+          }));
         }
 
         /* ==========================================

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 export default function ConsentPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const consentToken = searchParams.get("token") || "";
 
   const bookingNumber = params.bookingNumber as string;
 
@@ -94,7 +96,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
     async function loadBooking() {
       if (!bookingNumber) return;
       try {
-        const response = await fetch("/api/guest-consent?bookingNumber=" + encodeURIComponent(bookingNumber), { cache: "no-store" });
+        const response = await fetch("/api/guest-consent?bookingNumber=" + encodeURIComponent(bookingNumber) + "&token=" + encodeURIComponent(consentToken), { cache: "no-store" });
         const result = await response.json();
         if (!active) return;
         if (response.status === 409 && result.alreadySubmitted) {
@@ -114,7 +116,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
     }
     loadBooking();
     return () => { active = false; };
-  }, [bookingNumber, router]);
+  }, [bookingNumber, consentToken, router]);
 
   async function saveConsent() {
     if (saving || !booking) return;
@@ -132,6 +134,7 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookingNumber,
+          token: consentToken,
           guestName: guestName.trim(),
           signature: signature.trim(),
           phone: customer?.phone || booking.phone || "",

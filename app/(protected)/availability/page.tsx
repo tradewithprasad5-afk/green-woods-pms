@@ -56,7 +56,7 @@ export default function AvailabilityPage() {
   function getBooking(villa: string, date: Date) {
     const current = formatDate(date);
     return bookings.find((item) =>
-      (item.villa === villa || item.villa === "All Villas" || item.villa === "Both Villas") &&
+      (item.villa === villa || item.villa === "All Villas" || item.villa === "Both Villas" || (item.villa === "Rain Paradise" && villa === "Green Wood Villa") || (item.villa === "Rain Heaven" && villa === "Mountain Villa")) &&
       item.status !== "Cancelled" && current >= item.checkIn && current < item.checkOut
     );
   }
@@ -69,7 +69,7 @@ export default function AvailabilityPage() {
   const occupiedToday = villas.filter((villa) => {
     const current = formatDate(today);
     return bookings.some((booking) =>
-      (booking.villa === villa || booking.villa === "All Villas" || booking.villa === "Both Villas") &&
+      (booking.villa === villa || booking.villa === "All Villas" || booking.villa === "Both Villas" || (booking.villa === "Rain Paradise" && villa === "Green Wood Villa") || (booking.villa === "Rain Heaven" && villa === "Mountain Villa")) &&
       booking.status !== "Cancelled" && current >= booking.checkIn && current < booking.checkOut
     );
   }).length;

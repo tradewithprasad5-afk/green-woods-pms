@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064e3b"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>
+<rect width="1200" height="630" rx="36" fill="url(#bg)"/>
+<circle cx="600" cy="205" r="90" fill="#ecfdf5" opacity=".14"/>
+<path d="M600 285c-95-72-80-150 0-205 80 55 95 133 0 205Zm0-15V105" fill="none" stroke="#d1fae5" stroke-width="12" stroke-linecap="round"/>
+<text x="600" y="420" text-anchor="middle" font-family="Georgia,serif" font-size="88" font-weight="bold" fill="#fff">GREEN WOODS</text>
+<text x="600" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" letter-spacing="8" fill="#d1fae5">VILLA STAYS</text>
+</svg>

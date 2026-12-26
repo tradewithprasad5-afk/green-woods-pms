@@ -1654,20 +1654,17 @@ export default function BookingsPage() {
       const paradiseBooking =
         effectiveSourceBookings.find(
           (item) =>
-            item.villa ===
-            "Rain Paradise"
+            item.villa === "Green Wood Villa" || item.villa === "Rain Paradise"
         ) ||
         effectiveSourceBookings.find(
           (item) =>
-            item.villa ===
-            "Both Villas"
+            item.villa === "Both Villas"
         );
 
       const heavenBooking =
         effectiveSourceBookings.find(
           (item) =>
-            item.villa ===
-            "Rain Heaven"
+            item.villa === "Mountain Villa" || item.villa === "Rain Heaven"
         );
 
       setVilla(

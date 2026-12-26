@@ -200,6 +200,11 @@ async function savePayment() {
   const currentBalance = Number(selectedBooking.balanceAmount || 0);
   const currentPaid = Number(selectedBooking.advancePaid || 0);
 
+  if (selectedBooking.status === "Cancelled" && paymentType !== "Refund") {
+    alert("Only refunds can be recorded against a cancelled booking.");
+    return;
+  }
+
   if (paymentType !== "Extra Charge" && paymentType !== "Refund" && paymentValue > currentBalance) {
     alert("Amount cannot exceed balance due.");
     return;

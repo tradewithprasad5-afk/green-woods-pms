@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isGreenWoodsAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "vicharetejas9@gmail.com";
+    }
+
+    // Admin-only access until public agent and guest-consent flows are
+    // moved behind narrowly scoped server endpoints.
+    match /{document=**} {
+      allow read, write: if isGreenWoodsAdmin();
+    }
+  }
+}

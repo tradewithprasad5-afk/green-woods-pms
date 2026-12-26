@@ -1299,7 +1299,7 @@ export default function BookingsPage() {
           }
 
           const match =
-            value.trim().match(/^RV-(\d+)$/i);
+            value.trim().match(/^GW-(\d+)$/i);
 
           if (!match) {
             return;

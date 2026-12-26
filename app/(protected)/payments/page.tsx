@@ -9,6 +9,7 @@ import {
   serverTimestamp,
   doc,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useEffect, useState } from "react";
@@ -182,97 +183,93 @@ async function savePayment() {
     return;
   }
 
-  if (!amount) {
+  if (!amount.trim()) {
     alert("Please enter an amount.");
     return;
   }
-    const paymentValue = Number(amount);
 
-if (!Number.isFinite(paymentValue) || paymentValue <= 0) {
-  alert("Enter a valid payment amount greater than zero.");
-  return;
-}
-if (
-  selectedBooking &&
-  paymentType !== "Extra Charge" &&
-  paymentType !== "Refund" &&
-  paymentValue > Number(selectedBooking.balanceAmount || 0)
-) {
-  alert("Amount cannot exceed balance due.");
-  return;
-}
-if (
-  selectedBooking &&
-  paymentType === "Refund" &&
-  paymentValue > Number(selectedBooking.advancePaid || 0)
-) {
-  alert("Refund amount cannot exceed amount already paid.");
-  return;
-}
-const receiptNumber = `RCPT-${Date.now()}`;
+  const paymentValue = Number(amount);
+  if (!Number.isFinite(paymentValue) || paymentValue <= 0) {
+    alert("Enter a valid payment amount greater than zero.");
+    return;
+  }
 
-await addDoc(collection(db, "payments"), {
-  receiptNumber,
-  bookingNumber,
-  customerName,
-  amount: paymentValue,
-  paymentMethod,
-  paymentType,
-  notes,
-  createdAt: serverTimestamp(),
-});
+  if (!selectedBooking) {
+    alert("Select the booking record before saving a payment.");
+    return;
+  }
 
-    
-  if (selectedBooking) {
-  
+  const currentBalance = Number(selectedBooking.balanceAmount || 0);
+  const currentPaid = Number(selectedBooking.advancePaid || 0);
+
+  if (paymentType !== "Extra Charge" && paymentType !== "Refund" && paymentValue > currentBalance) {
+    alert("Amount cannot exceed balance due.");
+    return;
+  }
+
+  if (paymentType === "Refund" && paymentValue > currentPaid) {
+    alert("Refund amount cannot exceed amount already paid.");
+    return;
+  }
 
   let newTotalAmount = Number(selectedBooking.totalAmount || 0);
-let newAdvancePaid = Number(selectedBooking.advancePaid || 0);
+  let newAdvancePaid = currentPaid;
 
-switch (paymentType) {
-  case "Advance":
-    newAdvancePaid += paymentValue;
-    break;
+  switch (paymentType) {
+    case "Advance":
+    case "Balance":
+      newAdvancePaid += paymentValue;
+      break;
+    case "Extra Charge":
+      newTotalAmount += paymentValue;
+      break;
+    case "Refund":
+      newAdvancePaid -= paymentValue;
+      break;
+  }
 
-  case "Balance":
-    newAdvancePaid += paymentValue;
-    break;
+  const newBalanceAmount = newTotalAmount - newAdvancePaid;
+  const receiptNumber = `RCPT-${Date.now()}`;
 
-  case "Extra Charge":
-    newTotalAmount += paymentValue;
-    break;
+  try {
+    const batch = writeBatch(db);
+    const paymentRef = doc(collection(db, "payments"));
+    batch.set(paymentRef, {
+      receiptNumber,
+      bookingNumber,
+      customerName,
+      amount: paymentValue,
+      paymentMethod,
+      paymentType,
+      notes,
+      createdAt: serverTimestamp(),
+    });
+    batch.update(doc(db, "bookings", selectedBooking.id), {
+      totalAmount: newTotalAmount,
+      advancePaid: newAdvancePaid,
+      balanceAmount: newBalanceAmount,
+    });
+    await batch.commit();
 
-  case "Refund":
-    newAdvancePaid -= paymentValue;
-    break;
-}
+    alert("Payment saved successfully.");
 
-const newBalanceAmount =
-  newTotalAmount - newAdvancePaid;
-
-  await updateDoc(doc(db, "bookings", selectedBooking.id), {
-    totalAmount: newTotalAmount,
-    advancePaid: newAdvancePaid,
-    balanceAmount: newBalanceAmount,
-  });
-}
-
-  alert("Payment saved successfully.");
-
-  setShowForm(false);
-
-  setBookingNumber("");
-  setCustomerName("");
-  setAmount("");
-  setPaymentMethod("Cash");
-  setPaymentType("Advance");
-  setNotes("");
-  setSelectedBooking(null);
-setTotalAmount(0);
-setAdvancePaid(0);
-setBalanceAmount(0);
-await loadBookings();
-await loadPayments();
+    setShowForm(false);
+    setBookingNumber("");
+    setCustomerName("");
+    setAmount("");
+    setPaymentMethod("Cash");
+    setPaymentType("Advance");
+    setNotes("");
+    setSelectedBooking(null);
+    setTotalAmount(0);
+    setAdvancePaid(0);
+    setBalanceAmount(0);
+    await loadBookings();
+    await loadPayments();
+  } catch (error) {
+    console.error("Error saving payment:", error);
+    alert("Unable to save payment. No payment was recorded.");
+  }
 }
 useEffect(() => {
   if (typeof window === "undefined") return;

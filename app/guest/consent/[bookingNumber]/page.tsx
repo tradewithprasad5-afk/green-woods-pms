@@ -3,19 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  serverTimestamp,
-  writeBatch,
-  where,
-} from "firebase/firestore";
-
-import { db } from "@/app/lib/firebase";
-
 export default function ConsentPage() {
   const params = useParams();
   const router = useRouter();
@@ -103,261 +90,67 @@ const [guestDeclaration, setGuestDeclaration] = useState(false);
   }
 
   useEffect(() => {
+    let active = true;
     async function loadBooking() {
       if (!bookingNumber) return;
-
       try {
-        const q = query(
-          collection(db, "bookings"),
-          where("bookingNumber", "==", bookingNumber)
-        );
-
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-          alert(`Booking '${bookingNumber}' not found.`);
-          return;
-        }
-
-        const primaryDoc = snapshot.docs[0];
-        const primaryBooking: any = {
-          id: primaryDoc.id,
-          ...primaryDoc.data(),
-        };
-
-        const allSnapshot = await getDocs(collection(db, "bookings"));
-        const allBookings = allSnapshot.docs.map((docSnap) => ({
-          id: docSnap.id,
-          ...docSnap.data(),
-        })) as any[];
-
-        /*
-         * A consent URL identifies one booking number.
-         *
-         * Only a shared bookingGroupId can expand that booking into
-         * a genuine Both Villas reservation. Phone number, customerId,
-         * guest name, and dates must NEVER combine separate bookings.
-         */
-        const sourceBookings = primaryBooking.bookingGroupId
-          ? allBookings.filter(
-              (item) =>
-                item.bookingGroupId ===
-                primaryBooking.bookingGroupId
-            )
-          : [primaryBooking];
-
-        const existingConsentId =
-          sourceBookings.find((item) => item?.consentId)?.consentId ||
-          primaryBooking.consentId ||
-          "";
-
-        const consentId =
-          existingConsentId ||
-          getConsentId(primaryBooking, sourceBookings);
-
-        const bookingData: any = {
-          ...primaryBooking,
-          bookingNumbers: Array.from(
-            new Set(sourceBookings.map((item) => item.bookingNumber).filter(Boolean))
-          ),
-          villas: Array.from(
-            new Set(
-              sourceBookings
-                .flatMap((item) => {
-                  const villa = String(item.villa || "");
-                  if (villa === "Both Villas") return ["Green Wood Villa", "Mountain Villa"];
-                  if (villa === "All Villas") return ["Green Wood Villa", "Mountain Villa", "Infinity Villa"];
-                  if (villa === "Rain Paradise") return ["Green Wood Villa"];
-                  if (villa === "Rain Heaven") return ["Mountain Villa"];
-                  return villa ? [villa] : [];
-                })
-            )
-          ),
-          sourceBookingIds: sourceBookings.map((item) => item.id),
-          sourceBookings,
-          bookingGroupId: primaryBooking.bookingGroupId || "",
-          consentId,
-          phone: primaryBooking.phone || "",
-        };
-
-        setBooking(bookingData);
-        setGuestName(bookingData.customerName || "");
-
-        if (bookingData.customerId) {
-          const customerDoc = await getDoc(
-            doc(db, "customers", bookingData.customerId)
-          );
-
-          if (customerDoc.exists()) {
-            setCustomer({
-              id: customerDoc.id,
-              ...customerDoc.data(),
-            });
-          }
-        }
-
-        // Do NOT read the consents collection from the guest page. Guest users
-        // are intentionally not granted public read access to consent records.
-        // The booking documents already contain the authoritative consent state
-        // and consentId after a successful submission.
-        const alreadySubmitted = sourceBookings.some(
-          (sourceBooking) =>
-            sourceBooking.consentStatus === "Completed" ||
-            Boolean(sourceBooking.consentId)
-        );
-
-        if (alreadySubmitted) {
+        const response = await fetch("/api/guest-consent?bookingNumber=" + encodeURIComponent(bookingNumber), { cache: "no-store" });
+        const result = await response.json();
+        if (!active) return;
+        if (response.status === 409 && result.alreadySubmitted) {
           router.replace("/guest/consent/consent-already-submitted");
           return;
         }
+        if (!response.ok) throw new Error(result.error || "Unable to load booking");
+        setBooking(result.booking);
+        setCustomer(result.customer || {});
+        setGuestName(result.booking.customerName || "");
       } catch (error) {
         console.error("Failed to load booking for consent:", error);
-        alert("Unable to load the booking. Please try again.");
+        alert(error instanceof Error ? error.message : "Unable to load the booking. Please try again.");
       }
     }
-
     loadBooking();
+    return () => { active = false; };
   }, [bookingNumber, router]);
 
   async function saveConsent() {
-    if (saving) return;
-
-    if (!booking) return;
+    if (saving || !booking) return;
+    if (!houseRules || !poolRules || !damageRules || !zeroTolerance || !liabilityWaiver || !guestDeclaration) {
+      alert("Please accept all sections before submitting.");
+      return;
+    }
+    if (!signature.trim()) { alert("Please enter your digital signature."); return; }
+    if (!guestName.trim()) { alert("Please enter the guest full name."); return; }
 
     setSaving(true);
-
     try {
-      if (
-        !houseRules ||
-        !poolRules ||
-        !damageRules ||
-        !zeroTolerance ||
-        !liabilityWaiver ||
-        !guestDeclaration
-      ) {
-        alert("Please accept all sections before submitting.");
-        return;
-      }
-
-      if (!signature.trim()) {
-        alert("Please enter your digital signature.");
-        return;
-      }
-
-      if (!guestName.trim()) {
-        alert("Please enter the guest full name.");
-        return;
-      }
-
-      const sourceBookingIds: string[] = booking.sourceBookingIds || [booking.id];
-      const bookingNumbers: string[] = booking.bookingNumbers || [booking.bookingNumber];
-      const villas: string[] = booking.villas || [booking.villa];
-      const consentId =
-        booking.consentId ||
-        getConsentId(booking, booking.sourceBookings || []);
-      const phone = customer?.phone || booking.phone || "";
-      const email = customer?.email || booking.email || "";
-
-      if (!sourceBookingIds.length) {
-        alert("Unable to identify the booking records. Please contact the villa.");
-        return;
-      }
-
-      // Re-check the booking state before writing. This works for guests
-      // without requiring public read access to the consents collection.
-      const alreadySubmitted = (booking.sourceBookings || []).some(
-        (sourceBooking: any) =>
-          sourceBooking.consentStatus === "Completed" ||
-          Boolean(sourceBooking.consentId)
-      );
-
-      if (alreadySubmitted) {
-        router.replace("/guest/consent/consent-already-submitted");
-        return;
-      }
-
-      // One atomic batch is important here. It prevents the consent document
-      // from being created successfully while one of the source booking
-      // updates fails, which could leave a partial/incorrect consent state.
-      const batch = writeBatch(db);
-
-      const consentRef = doc(db, "consents", consentId);
-      batch.set(consentRef, {
-        consentId,
-        bookingGroupId: booking.bookingGroupId || "",
-        bookingNumber: bookingNumbers[0] || booking.bookingNumber,
-        bookingNumbers,
-        customerName: guestName.trim(),
-        villa: villas
-          .flatMap((villa) =>
-            villa === "Both Villas"
-              ? ["Green Wood Villa", "Mountain Villa"]
-              : [villa]
-          )
-          .filter(Boolean)
-          .filter((villa, index, list) => list.indexOf(villa) === index)
-          .join(" + "),
-        villas: villas
-          .flatMap((villa) =>
-            villa === "Both Villas"
-              ? ["Green Wood Villa", "Mountain Villa"]
-              : [villa]
-          )
-          .filter(Boolean)
-          .filter((villa, index, list) => list.indexOf(villa) === index),
-        checkIn: booking.checkIn,
-        checkOut: booking.checkOut,
-        sourceBookingIds,
-        phone,
-        email,
-        adults,
-        children,
-        vehicleNumber: vehicleNumber.trim(),
-        emergencyContact: emergencyContact.trim(),
-        signature: signature.trim(),
-        houseRules,
-        poolRules,
-        damageRules,
-        zeroTolerance,
-        liabilityWaiver,
-        guestDeclaration,
-        createdAt: serverTimestamp(),
-      });
-
-      sourceBookingIds.forEach((bookingId) => {
-        batch.update(doc(db, "bookings", bookingId), {
-          consentStatus: "Completed",
-          customerName: guestName.trim(),
-          phone,
+      const response = await fetch("/api/guest-consent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingNumber,
+          guestName: guestName.trim(),
+          signature: signature.trim(),
+          phone: customer?.phone || booking.phone || "",
+          email: customer?.email || booking.email || "",
           adults,
           children,
           vehicleNumber: vehicleNumber.trim(),
           emergencyContact: emergencyContact.trim(),
-          consentId,
-          consentSubmittedAt: serverTimestamp(),
-        });
+          houseRules, poolRules, damageRules, zeroTolerance, liabilityWaiver, guestDeclaration,
+        }),
       });
-
-      await batch.commit();
-
-      router.push("/guest/thank-you");
-    } catch (error: any) {
-      console.error("Failed to submit guest consent:", error);
-
-      const code = error?.code || "";
-      if (code === "permission-denied") {
-        alert(
-          "Consent submission was not permitted. Please contact Green Woods management."
-        );
-      } else if (code === "failed-precondition") {
-        alert(
-          "Consent could not be submitted because the booking data is not ready. Please contact Green Woods management."
-        );
-      } else {
-        alert(
-          "Unable to submit consent. Please check your internet connection and try again."
-        );
+      const result = await response.json();
+      if (response.status === 409) {
+        router.replace("/guest/consent/consent-already-submitted");
+        return;
       }
+      if (!response.ok) throw new Error(result.error || "Unable to submit consent");
+      router.push("/guest/thank-you");
+    } catch (error) {
+      console.error("Failed to submit guest consent:", error);
+      alert(error instanceof Error ? error.message : "Unable to submit consent. Please try again.");
     } finally {
       setSaving(false);
     }

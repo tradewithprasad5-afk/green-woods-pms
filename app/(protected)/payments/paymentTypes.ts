@@ -16,6 +16,7 @@ export interface Booking {
 
   bookingNumber: string;
   bookingGroupId?: string;
+  status?: string;
   customerId: string;
   customerName: string;
 
